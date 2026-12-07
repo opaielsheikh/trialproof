@@ -153,23 +153,34 @@ function metrics(accuracy: Accuracy, rows: { latencyMs: number | null; costUsd: 
 
 async function main() {
   await Promise.all(["public/fixtures", "public/real-samples/normalized", "src/data"].map(path => mkdir(path, { recursive: true })));
-  const [synthetic, real, beforeRows, recordedRows] = await Promise.all([
+  const [synthetic, real, beforeRows, recordedRows, priorFile] = await Promise.all([
     Promise.all(FIXTURES.map(fixtureSample)), realSamples(), smokeRows("verification/live-before.json"), smokeRows("fixtures/smoke-audit.json"),
+    optionalRead(output),
   ]);
+  const prior: BenchmarkSnapshot | null = priorFile ? JSON.parse(priorFile.toString()) : null;
+  const priorCases = new Map(prior?.cases.map(item => [item.id, item]));
+  const sameInputs = (item: CaseInput) => {
+    const previous = priorCases.get(item.id);
+    return previous?.adCopy === item.adCopy && previous.expectedVerdict === item.expectedVerdict && previous.imageSrc === item.imageSrc &&
+      JSON.stringify(previous.billing) === JSON.stringify(item.billing);
+  };
   const recorded = new Map(recordedRows.map(row => [row.id, row.result]));
+  const recordedOnly = process.argv.includes("--recorded");
   const apiKey = process.env.TYPESAFE_API_KEY?.trim();
-  const jev = apiKey ? new Jev(apiKey) : undefined;
+  const jev = apiKey && !recordedOnly ? new Jev(apiKey) : undefined;
   const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
   const vlmModel = process.env.VLM_MODEL?.trim() || DEFAULT_VLM;
-  const vlmRun = openRouterKey ? batches(synthetic, 2, sample =>
+  const vlmRun = openRouterKey && !recordedOnly ? batches(synthetic, 2, sample =>
     auditWithOpenRouter(sample.display.id, sample.input!, sample.display.expectedVerdict!, openRouterKey, vlmModel)) : Promise.resolve(null);
   const cases = await batches([...synthetic, ...real], 2, async ({ display, input, error }): Promise<AuditCase> => {
-    let failure: Failure = error ?? { kind: "transport", message: "TypeSafe key is unavailable." };
+    let failure: Failure = error ?? { kind: "transport", message: recordedOnly ? "This case needs a live audit with its manifest inputs." : "TypeSafe key is unavailable." };
     if (input && jev) {
       try { return { ...display, trace: await verifyTrialFunnel(input, jev), source: "live", error: null }; }
       catch (error) { failure = jevFailure(error); }
     }
-    const stored = recorded.get(display.id);
+    const smoke = display.group === "Real App Store" ? null : recorded.get(display.id);
+    const previous = sameInputs(display) ? priorCases.get(display.id)?.trace : null;
+    const stored = smoke?.jevSignals.paywall.purchaseTriggerCta ? smoke : previous ?? smoke;
     if (failure.kind === "transport" && stored?.jevSignals.calls.length &&
       stored.jevSignals.calls.every(call => call.model === MODEL_ID && call.requestId) &&
       Object.hasOwn(stored.deterministicMath, "tightInkAreaRatio")) {
@@ -183,12 +194,19 @@ async function main() {
     total: beforeRows.length, correct: beforeRows.filter(row => row.result?.verdict === row.expected).length,
   } : null;
   const after = { total: fixtureCases.length, correct: fixtureCases.filter(item => item.trace?.verdict === item.expectedVerdict).length };
+  const labeled = cases.filter(item => item.group === "Real App Store" && item.expectedVerdict !== null);
+  const evaluated = labeled.filter(item => item.trace !== null);
+  const realAppStore = { labeled: labeled.length, accuracy: { total: evaluated.length, correct: evaluated.filter(item => item.trace?.verdict === item.expectedVerdict).length } };
+  const priorVlm = prior?.vlmBaseline;
+  const keepVlm = (recordedOnly || vlm?.every(item => item.error?.kind === "transport")) && priorVlm &&
+    priorVlm.model === vlmModel && priorVlm.metrics.responses > 0 && synthetic.every(item => sameInputs(item.display));
   const report: BenchmarkSnapshot = {
     generatedAt: new Date().toISOString(), model: MODEL_ID,
     beforeAfter: { before, after, summary: `${before ? `${before.correct}/${before.total}` : "—"} Pass-1 Coarse → ${after.correct}/${after.total} Pass-2 Coarse-to-Fine + Tight-Ink Pixel Math` },
     jev: metrics(after, fixtureCases.map(item => ({ latencyMs: item.trace?.latencyMs ?? null, costUsd: item.trace?.estimatedCostUsd ?? null, error: item.error }))),
+    realAppStore,
     cases,
-    vlmBaseline: vlm ? { model: vlmModel, cases: vlm, metrics: metrics({ total: vlm.length, correct: vlm.filter(item => item.exactMatch).length }, vlm.map(item => ({
+    vlmBaseline: keepVlm ? { ...priorVlm, source: "recorded-live" } : vlm ? { model: vlmModel, cases: vlm, source: "live", metrics: metrics({ total: vlm.length, correct: vlm.filter(item => item.exactMatch).length }, vlm.map(item => ({
       latencyMs: item.error?.kind === "transport" || item.error?.kind === "api" ? null : item.latencyMs, costUsd: item.costUsd, error: item.error,
     }))) } : null,
   };
@@ -197,9 +215,11 @@ async function main() {
   await rename(staged, output);
   console.log(report.beforeAfter.summary);
   console.log(`Jev: ${cases.filter(item => item.source === "live").length} fresh, ${cases.filter(item => item.source === "recorded-live").length} recorded, ${cases.filter(item => !item.trace).length} unavailable.`);
+  console.log(`Real App Store: ${realAppStore.accuracy.correct}/${realAppStore.accuracy.total} exact matches, ${realAppStore.accuracy.total}/${realAppStore.labeled} labeled screenshots audited.`);
+  if (keepVlm) console.log(`Preserved ${priorVlm.metrics.accuracy.correct}/${priorVlm.metrics.accuracy.total} recorded OpenRouter exact matches.`);
   if (vlm) console.log(`OpenRouter: ${vlm.filter(item => item.judgment).length}/${vlm.length} valid responses; ${vlm.filter(item => item.error?.kind === "transport").length} connection failures.`);
   console.log(`Wrote ${output}`);
-  if (cases.some(item => item.source !== "live") || vlm?.some(item => item.error)) process.exitCode = 1;
+  if (!recordedOnly && (cases.some(item => item.source !== "live") || vlm?.some(item => item.error))) process.exitCode = 1;
 }
 
 main().catch(error => {

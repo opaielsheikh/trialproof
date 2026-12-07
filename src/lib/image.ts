@@ -121,36 +121,37 @@ type Rgb = readonly [number, number, number];
 const luminance = (red: number, green: number, blue: number) =>
   0.2126 * linearRgb[red] + 0.7152 * linearRgb[green] + 0.0722 * linearRgb[blue];
 
-function borderBackground(data: Buffer, width: number, height: number, channels: number): Rgb | null {
-  const colors = new Map<number, { count: number; red: number; green: number; blue: number }>();
-  let samples = 0;
-  let mode: { count: number; red: number; green: number; blue: number } | undefined;
-  function sample(x: number, y: number) {
-    const offset = (y * width + x) * channels;
-    const red = data[offset];
-    const green = data[offset + 1];
-    const blue = data[offset + 2];
-    // Group similar border colors to tolerate compression and antialiasing.
-    const key = ((red >> 3) << 10) | ((green >> 3) << 5) | (blue >> 3);
-    const bucket = colors.get(key) ?? { count: 0, red: 0, green: 0, blue: 0 };
-    bucket.count++;
-    bucket.red += red;
-    bucket.green += green;
-    bucket.blue += blue;
-    colors.set(key, bucket);
-    samples++;
-    if (!mode || bucket.count > mode.count) mode = bucket;
+const colorBin = (r: number, g: number, b: number) => ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+
+function dominantBackground(data: Buffer, channels: number): Rgb | null {
+  const counts = new Uint32Array(1 << 15);
+  let mode = 0;
+  for (let offset = 0; offset < data.length; offset += channels) {
+    const bin = colorBin(data[offset], data[offset + 1], data[offset + 2]);
+    if (++counts[bin] > counts[mode]) mode = bin;
   }
-  for (let x = 0; x < width; x++) {
-    sample(x, 0);
-    if (height > 1) sample(x, height - 1);
+  const samples = counts[mode];
+  let backgroundSupport = 0;
+  const [modeR, modeG, modeB] = [mode >> 10, (mode >> 5) & 31, mode & 31];
+  for (let r = Math.max(0, modeR - 1); r <= Math.min(31, modeR + 1); r++) {
+    for (let g = Math.max(0, modeG - 1); g <= Math.min(31, modeG + 1); g++) {
+      for (let b = Math.max(0, modeB - 1); b <= Math.min(31, modeB + 1); b++) backgroundSupport += counts[(r << 10) | (g << 5) | b];
+    }
   }
-  for (let y = 1; y < height - 1; y++) {
-    sample(0, y);
-    if (width > 1) sample(width - 1, y);
+  if (backgroundSupport < data.length / channels / 3) return null;
+  let red = 0;
+  let green = 0;
+  let blue = 0;
+  for (let offset = 0; offset < data.length; offset += channels) {
+    const r = data[offset];
+    const g = data[offset + 1];
+    const b = data[offset + 2];
+    if (colorBin(r, g, b) !== mode) continue;
+    red += r;
+    green += g;
+    blue += b;
   }
-  if (!mode || mode.count < samples / 3) return null;
-  return [Math.round(mode.red / mode.count), Math.round(mode.green / mode.count), Math.round(mode.blue / mode.count)];
+  return [Math.round(red / samples), Math.round(green / samples), Math.round(blue / samples)];
 }
 
 export async function measureInkMetrics(buffer: Buffer, box: Box) {
@@ -159,27 +160,38 @@ export async function measureInkMetrics(buffer: Buffer, box: Box) {
   const region = boxToPixels(box, width, height);
   const { data, info } = await source.extract(region).toColourspace("srgb").flatten({ background: "#ffffff" })
     .raw().toBuffer({ resolveWithObject: true });
-  const background = borderBackground(data, info.width, info.height, info.channels);
+  const background = dominantBackground(data, info.channels);
   if (background === null) return null;
   const backgroundLight = luminance(...background);
   const mask = new Uint8Array(info.width * info.height);
+  let inkPixels = 0;
+  let neutralStrokes = 0;
   for (let pixel = 0; pixel < mask.length; pixel++) {
     const offset = pixel * info.channels;
+    const r = data[offset];
+    const g = data[offset + 1];
+    const b = data[offset + 2];
     const difference = Math.max(
-      Math.abs(data[offset] - background[0]),
-      Math.abs(data[offset + 1] - background[1]),
-      Math.abs(data[offset + 2] - background[2]),
+      Math.abs(r - background[0]), Math.abs(g - background[1]), Math.abs(b - background[2]),
     );
-    mask[pixel] = Number(difference >= 8);
+    if (difference < 8) continue;
+    const brightest = Math.max(r, g, b);
+    const chroma = brightest - Math.min(r, g, b);
+    const saturated = chroma >= 48 && chroma >= brightest * 0.35;
+    mask[pixel] = saturated ? 2 : 1;
+    inkPixels++;
+    if (!saturated && difference >= 20) neutralStrokes++;
   }
+  const preferNeutral = neutralStrokes >= Math.max(12, mask.length * 0.01, inkPixels * 0.12);
+  // Keep the entire CTA geometry here; the neutral-text preference applies to contrast sampling.
 
   let left = info.width;
   let right = -1;
   let top = info.height;
   let bottom = -1;
-  const rowRatios: number[] = [];
+  const rowStrokes: { contrast: number; offset: number }[] = [];
   for (let y = 0; y < info.height; y++) {
-    const ratios: number[] = [];
+    const strokes: typeof rowStrokes = [];
     for (let x = 0; x < info.width; x++) {
       const pixel = y * info.width + x;
       if (!mask[pixel]) continue;
@@ -190,24 +202,30 @@ export async function measureInkMetrics(buffer: Buffer, box: Box) {
       right = Math.max(right, x);
       top = Math.min(top, y);
       bottom = Math.max(bottom, y);
+      if (preferNeutral && mask[pixel] === 2) continue;
       const offset = pixel * info.channels;
       const light = luminance(data[offset], data[offset + 1], data[offset + 2]);
-      ratios.push((Math.max(light, backgroundLight) + 0.05) / (Math.min(light, backgroundLight) + 0.05));
+      strokes.push({ contrast: (Math.max(light, backgroundLight) + 0.05) / (Math.min(light, backgroundLight) + 0.05), offset });
     }
-    if (ratios.length < 3) continue;
+    if (strokes.length < 3) continue;
     // Skip faint antialiased edges while retaining the contrast of ordinary strokes.
-    ratios.sort((a, b) => a - b);
-    rowRatios.push(ratios[Math.ceil(ratios.length * 0.9) - 1]);
+    strokes.sort((a, b) => a.contrast - b.contrast);
+    rowStrokes.push(strokes[Math.ceil(strokes.length * 0.9) - 1]);
   }
   if (right < left) return null;
 
   const inkBounds = { left: region.left + left, top: region.top + top, width: right - left + 1, height: bottom - top + 1 };
-  rowRatios.sort((a, b) => a - b);
+  rowStrokes.sort((a, b) => a.contrast - b.contrast);
+  // Weak antialiasing and background variation can dominate the weakest rows in a tight box.
+  const stroke = rowStrokes[Math.floor((rowStrokes.length - 1) * 0.70)];
+  const foregroundRgb: Rgb | null = stroke ? [data[stroke.offset], data[stroke.offset + 1], data[stroke.offset + 2]] : null;
   return {
     inkBounds,
     inkHeightPx: inkBounds.height,
     tightInkAreaPx: area(inkBounds),
-    wcagContrastRatio: rowRatios.length ? rowRatios[Math.floor((rowRatios.length - 1) * 0.25)] : null,
+    wcagContrastRatio: stroke?.contrast ?? null,
+    foregroundRgb,
+    backgroundRgb: background,
   };
 }
 

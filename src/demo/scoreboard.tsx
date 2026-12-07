@@ -10,7 +10,7 @@ const faster = (jev: number | null, vlm: number | null, word: "faster" | "cheape
 
 export function Scoreboard({ snapshot }: { snapshot: BenchmarkSnapshot }) {
   const { before, after } = snapshot.beforeAfter;
-  const { jev, vlmBaseline } = snapshot;
+  const { jev, vlmBaseline, realAppStore } = snapshot;
   const latencyDelta = faster(jev.medianLatencyMs, vlmBaseline?.metrics.medianLatencyMs ?? null, "faster");
   const costDelta = faster(jev.costPer100kUsd, vlmBaseline?.metrics.costPer100kUsd ?? null, "cheaper");
   const cards = [
@@ -29,7 +29,8 @@ export function Scoreboard({ snapshot }: { snapshot: BenchmarkSnapshot }) {
     {vlmBaseline && <div className="surface overflow-hidden">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-5 py-3.5">
         <h2 className="font-semibold">Jev vs. Frontier VLM <span className="ml-1 font-mono text-xs font-normal text-muted">{vlmBaseline.model}</span></h2>
-        {vlmBaseline.metrics.responses === 0 && <span className="pill neutral">OpenRouter unavailable</span>}
+        {vlmBaseline.metrics.responses === 0 ? <span className="pill neutral">OpenRouter unavailable</span> :
+          vlmBaseline.source === "recorded-live" && <span className="pill neutral">Recorded VLM results</span>}
       </div>
       <div className="overflow-x-auto"><table className="comparison-table w-full min-w-[620px] text-left text-sm">
         <thead><tr><th>Engine</th><th>Accuracy</th><th>Median latency</th><th>Cost per 100k</th><th>Schema errors</th></tr></thead>
@@ -43,6 +44,12 @@ export function Scoreboard({ snapshot }: { snapshot: BenchmarkSnapshot }) {
             <td>{vlmBaseline.metrics.responses ? `${vlmBaseline.metrics.schemaErrors}/${vlmBaseline.metrics.responses}` : "—"}</td></tr>
         </tbody>
       </table></div>
+    </div>}
+    {!!realAppStore?.labeled && <div className="surface flex flex-wrap items-center justify-between gap-2 px-5 py-3.5">
+      <h2 className="text-[13px] font-semibold">Real App Store Accuracy</h2>
+      <p className="flex items-baseline gap-2 text-xs text-muted"><strong className="text-sm tabular-nums text-ink">
+        {realAppStore.accuracy.total ? `${realAppStore.accuracy.correct}/${realAppStore.accuracy.total}` : "—"}
+      </strong>{realAppStore.accuracy.total}/{realAppStore.labeled} labeled screenshots audited</p>
     </div>}
   </section>;
 }

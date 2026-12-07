@@ -2,7 +2,7 @@ import { choice, noul, score } from "@typesafe-ai/sdk";
 import { checkBilling, parseBilling, type Billing } from "./billing";
 import { boxToPixels, measureDisclosure, measureInkMetrics, normalizeImage, prepareZoomCrop, type Box } from "./image";
 import { box, Jev } from "./jev";
-import { AD_RISK_WEIGHTS, PRICING, QUESTIONS, RUBRICS, THRESHOLDS as T, TRIAL_LENGTHS } from "./policy";
+import { AD_RISK_WEIGHTS, isPrePaywall, MIN_INK_HEIGHT_FRACTION, PRICING, QUESTIONS, routeCheckoutSignals, routeDisclosure, routeFeaturesMatch, RUBRICS, THRESHOLDS as T, TRIAL_LENGTHS, verdictFromFindings, type Finding } from "./policy";
 
 export type Verdict = "APPROVE" | "BLOCK" | "ESCALATE_HUMAN";
 export const MAX_AD_LENGTH = 4_000;
@@ -25,10 +25,13 @@ const adQuestions = {
 const paywallQuestions = {
   ctaPresent: noul(QUESTIONS.paywall.ctaPresent),
   cta: box(QUESTIONS.paywall.cta),
-  disclosurePresent: noul(QUESTIONS.paywall.disclosurePresent),
+  disclosurePresent: noul(QUESTIONS.paywall.disclosurePresent, QUESTIONS.paywall.disclosurePresentCriteria),
   disclosure: box(QUESTIONS.paywall.disclosure),
   recurringPriceClear: noul(QUESTIONS.paywall.recurringPriceClear),
   prominence: score(QUESTIONS.paywall.prominence, RUBRICS.prominence),
+  purchaseTriggerCta: noul(QUESTIONS.paywall.purchaseTriggerCta, QUESTIONS.paywall.purchaseTriggerCtaCriteria),
+  fullBilledPriceProminent: noul(QUESTIONS.paywall.fullBilledPriceProminent, QUESTIONS.paywall.fullBilledPriceProminentCriteria),
+  disclosureClipped: noul(QUESTIONS.paywall.disclosureClipped, QUESTIONS.paywall.disclosureClippedCriteria),
 };
 const zoomQuestions = {
   disclosurePresent: noul(QUESTIONS.zoom.disclosurePresent),
@@ -39,7 +42,14 @@ const entitlementQuestions = {
   featuresMatch: noul(QUESTIONS.entitlement.featuresMatch, QUESTIONS.entitlement.featuresMatchCriteria),
 };
 
-type Finding = { code: string; verdict: Exclude<Verdict, "APPROVE"> };
+function paidIntroChargeCents(adCopy: string, freeTrialProbability: number) {
+  if (freeTrialProbability > T.noulNo) return null;
+  const price = adCopy.match(/\$(\d{1,7})(?:\.(\d{2}))?\s+(?:for|during)\s+(?:(?:your|the)\s+)?first\s+(?:week|month|quarter|year|billing cycle)\b/i) ??
+    adCopy.match(/\bfirst\s+(?:week|month|quarter|year|billing cycle)\s+(?:for|at)\s+\$(\d{1,7})(?:\.(\d{2}))?(?![\d.])/i);
+  if (!price) return null;
+  const cents = Number(price[1]) * 100 + Number(price[2] ?? 0);
+  return cents > 0 ? cents : null;
+}
 
 function tightensBox(candidate: Box, coarse: Box) {
   const centerX = (candidate.left + candidate.right) / 2;
@@ -65,22 +75,26 @@ export async function verifyTrial(input: VerificationInput, jev?: Jev, signal?: 
   const ad = await jev.ask("ad", adQuestions, { adCopy: input.adCopy }, signal);
   const adAnswers = ad.answers;
   const duration = adAnswers.duration.choice;
-  const billingChecks = checkBilling(billing, input.adCopy, {
+  const advertisedIntroChargeCents = paidIntroChargeCents(input.adCopy, adAnswers.freeTrial.noul);
+  const paidIntro = advertisedIntroChargeCents !== null;
+  const billingChecks = { ...checkBilling(billing, input.adCopy, {
     freeTrial: adAnswers.freeTrial.noul,
-    durationMentioned: adAnswers.durationMentioned.noul,
-    duration,
-    durationProbability: adAnswers.duration.probabilities[duration],
-  });
+    durationMentioned: paidIntro ? 0 : adAnswers.durationMentioned.noul,
+    duration: paidIntro ? "none" : duration,
+    durationProbability: paidIntro ? 0 : adAnswers.duration.probabilities[duration],
+  }), advertisedIntroChargeCents, introChargeMismatch: paidIntro &&
+    (billing.upfrontChargeCents !== advertisedIntroChargeCents || billing.trialDays !== 0) };
   const adRisk = AD_RISK_WEIGHTS.unqualifiedFree * adAnswers.unqualifiedFree.noul +
     AD_RISK_WEIGHTS.aggressiveness * adAnswers.aggressiveness.score / (RUBRICS.aggressiveness.length - 1);
 
   const paywall = await jev.askImage("paywall", paywallQuestions, image.buffer, signal);
   const screen = paywall.answers;
+  const prePaywall = isPrePaywall(screen.purchaseTriggerCta.noul);
   const cta = screen.ctaPresent.noul >= T.noulYes ? screen.cta.box : null;
   const disclosure = screen.disclosurePresent.noul > T.noulNo ? screen.disclosure.box : null;
   const pixels = await measureDisclosure(image, cta, disclosure);
   const { rawBoxAreaFraction, rawBoxAreaRatio, rawWcagContrastRatio } = pixels;
-  const zoomNotes = disclosure === null ? [] : [
+  const zoomNotes = disclosure === null || prePaywall ? [] : [
     rawBoxAreaFraction !== null && rawBoxAreaFraction < T.zoomRawBoxAreaFraction && "tiny_disclosure",
     rawBoxAreaRatio !== null && rawBoxAreaRatio < T.zoomRawAreaRatio && "small_disclosure_relative_to_cta",
     rawWcagContrastRatio !== null && rawWcagContrastRatio < T.zoomContrast && "low_disclosure_contrast",
@@ -111,20 +125,16 @@ export async function verifyTrial(input: VerificationInput, jev?: Jev, signal?: 
   const tightInkAreaRatio = finalDisclosureInk && pixels.ctaInk ?
     finalDisclosureInk.tightInkAreaPx / pixels.ctaInk.tightInkAreaPx : null;
   const inkHeightPx = finalDisclosureInk?.inkHeightPx ?? null;
+  const inkHeightFraction = inkHeightPx === null ? null : inkHeightPx / image.height;
   const wcagContrastRatio = finalDisclosureInk?.wcagContrastRatio ?? null;
-  const minimumInkHeightPx = Math.ceil(image.height * T.blockInkHeightFraction);
+  const minimumInkHeightPx = Math.round(image.height * MIN_INK_HEIGHT_FRACTION);
 
   const entitlement = await jev.ask("entitlement", entitlementQuestions, {
     adCopy: input.adCopy,
     unlockedFeatures: billing.unlockedFeatures,
   }, signal);
 
-  const disclosureVerified = screen.disclosurePresent.noul >= T.noulYes ||
-    (zoom !== null && zoom.answers.disclosurePresent.noul >= T.noulYes);
-  const zoomConfirmed = zoom === null || (
-    zoom.answers.disclosurePresent.noul >= T.noulYes && zoom.answers.recurringPriceClear.noul >= T.noulYes
-  );
-  const featuresMatch = entitlement.answers.featuresMatch.noul;
+  const featureFinding = routeFeaturesMatch(entitlement.answers.featuresMatch.noul);
   const findings: Finding[] = [];
   const block = (code: string) => findings.push({ code, verdict: "BLOCK" });
   const review = (code: string) => findings.push({ code, verdict: "ESCALATE_HUMAN" });
@@ -132,34 +142,28 @@ export async function verifyTrial(input: VerificationInput, jev?: Jev, signal?: 
   if (billingChecks.chargedForFreeTrial) block("upfront_charge_on_free_trial");
   if (billingChecks.missingFreeTrial) block("promised_trial_missing");
   if (billingChecks.durationMismatch) block("trial_duration_mismatch");
+  if (billingChecks.introChargeMismatch) block("paid_intro_billing_mismatch");
   if (billingChecks.durationUnresolved) review("trial_duration_unresolved");
-  if (adAnswers.freeTrial.noul < T.noulYes) review("free_trial_promise_unverified");
+  if (!paidIntro && adAnswers.freeTrial.noul < T.noulYes) review("free_trial_promise_unverified");
   if (adRisk >= T.adRiskReview) review("unqualified_free_claim");
-  if (cta === null) review("primary_cta_unverified");
-  if (featuresMatch <= T.noulNo) block("promised_features_missing");
-  else if (featuresMatch < T.noulYes) review("promised_features_uncertain");
+  if (cta === null && !prePaywall) review("primary_cta_unverified");
+  if (featureFinding) findings.push(featureFinding);
 
-  if (billing.autoRenews) {
-    if (!billingChecks.cancelMethodAvailable) block("renewal_has_no_cancellation_method");
-    if (disclosure === null) block("renewal_disclosure_missing");
-    else if (!disclosureVerified) review("renewal_disclosure_unverified");
-    if (disclosureVerified) {
-      if ((tightInkAreaRatio !== null && tightInkAreaRatio < T.blockInkAreaRatio) ||
-          (inkHeightPx !== null && inkHeightPx < minimumInkHeightPx)) block("renewal_disclosure_too_small");
-      else if (tightInkAreaRatio === null || tightInkAreaRatio < T.reviewInkAreaRatio) review("renewal_disclosure_area_borderline");
-      if (wcagContrastRatio !== null && wcagContrastRatio < T.blockContrast) block("renewal_disclosure_low_contrast");
-      else if (wcagContrastRatio === null || wcagContrastRatio < T.reviewContrast) review("renewal_disclosure_contrast_borderline");
-      if (screen.recurringPriceClear.noul <= T.noulNo && zoom !== null && zoom.answers.recurringPriceClear.noul <= T.noulNo) {
-        block("recurring_price_or_cadence_missing");
-      } else if (screen.recurringPriceClear.noul < T.noulYes) review("recurring_price_or_cadence_unclear_at_original_size");
-      if (!zoomConfirmed) review("zoom_did_not_confirm_disclosure");
-    }
-  } else if (disclosureVerified && screen.recurringPriceClear.noul >= T.noulYes) {
-    block("paywall_renewal_conflicts_with_billing");
+  if (billing.autoRenews && !billingChecks.cancelMethodAvailable) block("renewal_has_no_cancellation_method");
+  if (prePaywall) {
+    findings.push({ code: "pre_paywall_navigation_screen", verdict: "APPROVE" });
+  } else {
+    findings.push(...routeCheckoutSignals(screen.fullBilledPriceProminent.noul, screen.disclosureClipped.noul));
+    findings.push(...routeDisclosure({
+      autoRenews: billing.autoRenews,
+      disclosurePresent: screen.disclosurePresent.noul,
+      recurringPriceClear: screen.recurringPriceClear.noul,
+      zoom: zoom && { disclosurePresent: zoom.answers.disclosurePresent.noul, recurringPriceClear: zoom.answers.recurringPriceClear.noul },
+      inkHeightFraction, tightInkAreaRatio, wcagContrastRatio,
+    }, { disclosure: T.noulYes, inkRatio: T.blockInkAreaRatio, contrast: T.blockContrast }));
   }
 
-  const verdict: Verdict = findings.some(finding => finding.verdict === "BLOCK") ? "BLOCK" :
-    findings.length ? "ESCALATE_HUMAN" : "APPROVE";
+  const verdict = verdictFromFindings(findings);
   const calls = [ad.call, paywall.call, ...(zoom ? [zoom.call] : []), entitlement.call];
   const inputTokens = calls.reduce((sum, call) => sum + call.inputTokens, 0);
   const outputTokens = calls.reduce((sum, call) => sum + call.outputTokens, 0);
@@ -182,6 +186,7 @@ export async function verifyTrial(input: VerificationInput, jev?: Jev, signal?: 
       finalDisclosureInk,
       tightInkAreaRatio,
       inkHeightPx,
+      inkHeightFraction,
       minimumInkHeightPx,
       wcagContrastRatio,
       adRisk,

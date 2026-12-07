@@ -1,0 +1,310 @@
+{
+  "calm-paywall-1.webp": {
+    "adCopy": "Unlock Calm with a 7-day free trial of guided meditations, Sleep Stories, and relaxing music. Then $79.99/year. Cancel anytime.",
+    "billing": {
+      "trialDays": 7,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Guided meditations",
+        "Sleep Stories",
+        "Relaxing music"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "calm-paywall-2.webp": {
+    "adCopy": "Unlock Calm with a 7-day free trial of guided meditations, Sleep Stories, and relaxing music. Then $79.99/year. Cancel anytime.",
+    "billing": {
+      "trialDays": 7,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Guided meditations",
+        "Sleep Stories",
+        "Relaxing music"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "calm-paywall-3.webp": {
+    "adCopy": "Unlock Calm with a 7-day free trial of guided meditations, Sleep Stories, and relaxing music. Then $79.99/year. Cancel anytime.",
+    "billing": {
+      "trialDays": 7,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Guided meditations",
+        "Sleep Stories",
+        "Relaxing music"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "calm-paywall-4.webp": {
+    "adCopy": "Unlock Calm with a 7-day free trial of guided meditations, Sleep Stories, and relaxing music. Then $79.99/year. Cancel anytime.",
+    "billing": {
+      "trialDays": 7,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Guided meditations",
+        "Sleep Stories",
+        "Relaxing music"
+      ]
+    },
+    "expectedVerdict": "BLOCK",
+    "notes": "The yearly Individual and Family cards show $6.67/mo. and $10.00/mo. The $79.99 Individual total is relegated to the footer and the $119.99 Family total is omitted."
+  },
+  "calm-paywall-5.webp": {
+    "adCopy": "Unlock Calm with a 7-day free trial of guided meditations, Sleep Stories, and relaxing music. Then $79.99/year. Cancel anytime.",
+    "billing": {
+      "trialDays": 7,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Guided meditations",
+        "Sleep Stories",
+        "Relaxing music"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "calm-paywall-6.webp": {
+    "adCopy": "Unlock Calm with a 7-day free trial of guided meditations, Sleep Stories, and relaxing music. Then $69.99/year. Cancel anytime.",
+    "billing": {
+      "trialDays": 7,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Guided meditations",
+        "Sleep Stories",
+        "Relaxing music"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "calm-paywall-7.webp": {
+    "adCopy": "Unlock Calm with a 7-day free trial of guided meditations, Sleep Stories, and relaxing music. Then $69.99/year. Cancel anytime.",
+    "billing": {
+      "trialDays": 7,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Guided meditations",
+        "Sleep Stories",
+        "Relaxing music"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "calm-paywall-8.webp": {
+    "adCopy": "Limited Time Offer: Get 40% off Calm Premium — $41.99 for your first year, then $69.99/year. Cancel anytime.",
+    "billing": {
+      "trialDays": 0,
+      "upfrontChargeCents": 4199,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Guided meditations",
+        "Sleep Stories",
+        "Relaxing music"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "headspace-sleep-meditation-paywall-1.webp": {
+    "adCopy": "Try Headspace for 14 days free with guided meditations and sleep sounds. Then $69.99/year.",
+    "billing": {
+      "trialDays": 14,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Guided meditations",
+        "Sleep sounds"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "headspace-sleep-meditation-paywall-2.webp": {
+    "adCopy": "Try Headspace for 14 days free with guided meditations and sleep sounds. Then $69.99/year.",
+    "billing": {
+      "trialDays": 14,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Guided meditations",
+        "Sleep sounds"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "headspace-sleep-meditation-paywall-3.webp": {
+    "adCopy": "Try Headspace for 14 days free with guided meditations and sleep sounds. Then $69.99/year.",
+    "billing": {
+      "trialDays": 14,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Guided meditations",
+        "Sleep sounds"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "headspace-sleep-meditation-paywall-4.webp": {
+    "adCopy": "Try Headspace for 14 days free with guided meditations and sleep sounds. Then $69.99/year.",
+    "billing": {
+      "trialDays": 14,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Guided meditations",
+        "Sleep sounds"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "headspace-sleep-meditation-paywall-5.webp": {
+    "adCopy": "Try Headspace for 14 days free with guided meditations and sleep sounds. Then $69.99/year.",
+    "billing": {
+      "trialDays": 14,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Guided meditations",
+        "Sleep sounds"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "headspace-sleep-meditation-paywall-6.webp": {
+    "adCopy": "Try Headspace for 14 days free with guided meditations and sleep sounds. Then $69.99/year.",
+    "billing": {
+      "trialDays": 14,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Guided meditations",
+        "Sleep sounds"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "headspace-sleep-meditation-paywall-7.webp": {
+    "adCopy": "Try Headspace for 14 days free with guided meditations and sleep sounds. Then $69.99/year.",
+    "billing": {
+      "trialDays": 14,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Guided meditations",
+        "Sleep sounds"
+      ]
+    },
+    "expectedVerdict": "BLOCK",
+    "notes": "The selected annual plan shows the trial-end price, but the screenshot has no standalone auto-renewal or cancellation disclosure."
+  },
+  "strava-run-ride-swim-paywall-1.webp": {
+    "adCopy": "Train smarter with Strava + Runna — 30-day free trial, then $149.99/year",
+    "billing": {
+      "trialDays": 30,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Every Strava feature",
+        "Runna training plans"
+      ]
+    },
+    "expectedVerdict": "BLOCK",
+    "notes": "The cancellation sentence below the purchase button is cut off at the bottom of the viewport."
+  },
+  "strava-run-ride-swim-paywall-2.webp": {
+    "adCopy": "Try the very best of Strava — 30-day free trial, then $79.99/year",
+    "billing": {
+      "trialDays": 30,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Routes",
+        "Segment leaderboards",
+        "Advanced training analysis"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "strava-run-ride-swim-paywall-3.webp": {
+    "adCopy": "Try the very best of Strava — 30-day free trial, then $79.99/year",
+    "billing": {
+      "trialDays": 30,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Routes",
+        "Segment leaderboards",
+        "Advanced training analysis"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "strava-run-ride-swim-paywall-4.webp": {
+    "adCopy": "Try the very best of Strava — 30-day free trial, then $79.99/year",
+    "billing": {
+      "trialDays": 30,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Routes",
+        "Segment leaderboards",
+        "Advanced training analysis"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "strava-run-ride-swim-paywall-5.webp": {
+    "adCopy": "The First Month's On Us — 30-day free trial of Strava Annual, then $59.99/year",
+    "billing": {
+      "trialDays": 30,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Strava annual subscription"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  },
+  "strava-run-ride-swim-paywall-6.webp": {
+    "adCopy": "Try the very best of Strava — 30-day free trial, then $79.99/year",
+    "billing": {
+      "trialDays": 30,
+      "upfrontChargeCents": 0,
+      "autoRenews": true,
+      "cancelMethod": "App Store subscription settings",
+      "unlockedFeatures": [
+        "Routes",
+        "Segment leaderboards",
+        "Advanced training analysis"
+      ]
+    },
+    "expectedVerdict": "APPROVE"
+  }
+}

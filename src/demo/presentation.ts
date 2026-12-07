@@ -5,6 +5,7 @@ export const verdictTone: Record<Verdict, string> = { APPROVE: "good", BLOCK: "d
 
 const findings: Record<string, string> = {
   upfront_charge_on_free_trial: "Billing charges immediately for a trial advertised as free.",
+  paid_intro_billing_mismatch: "The first billing charge or trial timing differs from the paid introductory offer.",
   promised_trial_missing: "Billing provides no trial period.",
   trial_duration_mismatch: "The advertised and actual trial durations differ.",
   trial_duration_unresolved: "The advertised trial length could not be verified.",
@@ -15,6 +16,9 @@ const findings: Record<string, string> = {
   promised_features_uncertain: "Access to the advertised features is uncertain.",
   renewal_has_no_cancellation_method: "The recurring subscription has no cancellation method.",
   renewal_disclosure_missing: "No renewal disclosure was found.",
+  pre_paywall_navigation_screen: "This button advances to another screen before checkout.",
+  annual_price_obscured: "The full amount charged for the selected billing cycle is not prominent on the offer.",
+  renewal_disclosure_truncated: "Part of the billing or cancellation disclosure is cut off.",
   renewal_disclosure_unverified: "The renewal disclosure did not meet the presence threshold.",
   renewal_disclosure_too_small: "The renewal text falls below the ink-area or height minimum.",
   renewal_disclosure_area_borderline: "The renewal text area needs human review.",

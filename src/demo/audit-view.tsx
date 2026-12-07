@@ -61,10 +61,16 @@ function PaywallPanel({ trace, imageSrc }: { trace: AuditTrace; imageSrc: string
   const math = trace.deterministicMath;
   const showZoom = zoomed && !!preview?.zoom;
   const ink = normalizedRect(math.finalDisclosureInk?.inkBounds ?? null, math.imageWidth, math.imageHeight);
+  const measuredInk = math.finalDisclosureInk;
+  const rgb = (color: readonly number[]) => `#${color.map(channel => channel.toString(16).padStart(2, "0")).join("")}`;
+  const swatches = measuredInk?.foregroundRgb && measuredInk.backgroundRgb ? {
+    foreground: rgb(measuredInk.foregroundRgb), background: rgb(measuredInk.backgroundRgb),
+  } : preview?.swatches;
+  const inkFraction = math.inkHeightFraction ?? (math.inkHeightPx === null ? null : math.inkHeightPx / math.imageHeight);
   return <StagePanel step="02" title="Paywall Reality" detail="Jev Box · Deterministic pixel math">
     <div className="screenshot-stage">
       {imageError ? <div className="p-6 text-sm text-muted">Screenshot preview unavailable.</div> : <div className="relative max-w-full" style={{ width: showZoom ? "93%" : `min(100%, ${Math.round(295 * math.imageWidth / math.imageHeight)}px)` }}>
-        <img src={showZoom ? preview!.zoom! : imageSrc} alt={showZoom ? "Zoomed renewal disclosure" : "Subscription paywall screenshot"} className="block h-auto w-full rounded-sm" onError={() => setImageError(true)} />
+        <img suppressHydrationWarning src={showZoom ? preview!.zoom! : imageSrc} alt={showZoom ? "Zoomed renewal disclosure" : "Subscription paywall screenshot"} className="block h-auto w-full rounded-sm" onError={() => setImageError(true)} />
         {!showZoom && <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-label="Paywall evidence boxes" role="img">
           <Overlay box={math.ctaPixels ? paywall.cta.box : null} color="#11805e" />
           <Overlay box={trace.zoomPassTriggered && math.disclosurePixels ? paywall.disclosure.box : null} color="#c27808" dashed />
@@ -84,12 +90,17 @@ function PaywallPanel({ trace, imageSrc }: { trace: AuditTrace; imageSrc: string
       {[
         ["Raw box ratio", math.rawBoxAreaRatio === null ? "—" : math.rawBoxAreaRatio.toFixed(3)],
         ["Tight ink ratio", math.tightInkAreaRatio === null ? "—" : math.tightInkAreaRatio.toFixed(3)],
-        ["Ink height", math.inkHeightPx === null ? "—" : `${math.inkHeightPx} px`],
+        ["Ink height", math.inkHeightPx === null ? "—" : `${math.inkHeightPx} px · ${percent(inkFraction, 1)}`],
         ["WCAG contrast", math.wcagContrastRatio === null ? "—" : `${math.wcagContrastRatio.toFixed(2)}:1`],
       ].map(([label, value], index) => <div key={label} className={`px-3 py-2.5 ${index % 2 ? "border-l border-line" : ""} ${index > 1 ? "border-t border-line" : ""}`}><dt className="text-[11px] text-muted">{label}</dt><dd className="mt-0.5 text-base font-semibold tabular-nums">{value}</dd></div>)}
     </dl>
-    {preview?.swatches && <div className="-mt-1 flex flex-wrap gap-3 text-[11px] text-muted" aria-label="Sampled screenshot colors">
-      {(["foreground", "background"] as const).map(label => <span className="flex items-center gap-1.5" key={label}><span className="size-3 rounded-sm border border-line" style={{ backgroundColor: preview.swatches![label] }} />{label === "foreground" ? "Ink" : "Background"} <code>{preview.swatches![label].toUpperCase()}</code></span>)}
+    {swatches && <div className="-mt-1 flex flex-wrap gap-3 text-[11px] text-muted" aria-label="Sampled screenshot colors">
+      {(["foreground", "background"] as const).map(label => <span className="flex items-center gap-1.5" key={label}><span className="size-3 rounded-sm border border-line" style={{ backgroundColor: swatches[label] }} />{label === "foreground" ? "Ink" : "Background"} <code>{swatches[label].toUpperCase()}</code></span>)}
+    </div>}
+    {paywall.purchaseTriggerCta && <div className="space-y-3 border-t border-line pt-4"><h4 className="detail-label">Noul · Checkout signals</h4>
+      <Probability label="Button starts checkout" probability={paywall.purchaseTriggerCta.noul} />
+      <Probability label="Full billed price is prominent" probability={paywall.fullBilledPriceProminent.noul} />
+      <Probability label="Disclosure is clipped" probability={paywall.disclosureClipped.noul} />
     </div>}
   </StagePanel>;
 }
@@ -99,10 +110,12 @@ function EntitlementPanel({ entry, trace, routing }: { entry: AuditCase; trace: 
   const { billing } = entry;
   const { findings, verdict } = routing;
   const match = trace.jevSignals.entitlement.featuresMatch.noul;
+  const paidIntroCents = checks.advertisedIntroChargeCents ?? null;
+  const freeTrial = trace.jevSignals.ad.freeTrial.noul >= T.noulYes;
   const renewalFailed = findings.some(({ code, verdict }) => verdict === "BLOCK" && (code.startsWith("renewal_") || code.startsWith("paywall_renewal_")));
   const comparisons = [
-    { label: "Trial length", promised: checks.advertisedTrialDays === null ? "Unspecified" : `${checks.advertisedTrialDays} days`, actual: `${billing.trialDays} days`, pass: checks.advertisedTrialDays === null ? null : !checks.durationMismatch },
-    { label: "Upfront charge", promised: trace.jevSignals.ad.freeTrial.noul >= T.noulYes ? "$0.00" : "Unverified", actual: dollars(billing.upfrontChargeCents / 100), pass: trace.jevSignals.ad.freeTrial.noul >= T.noulYes ? !checks.chargedForFreeTrial : null },
+    { label: "Trial length", promised: paidIntroCents !== null ? "Paid introductory period" : checks.advertisedTrialDays === null ? "Unspecified" : `${checks.advertisedTrialDays} days`, actual: `${billing.trialDays} days`, pass: paidIntroCents !== null ? billing.trialDays === 0 : checks.advertisedTrialDays === null ? null : !checks.durationMismatch },
+    { label: "Upfront charge", promised: paidIntroCents !== null ? dollars(paidIntroCents / 100) : freeTrial ? "$0.00" : "Unverified", actual: dollars(billing.upfrontChargeCents / 100), pass: paidIntroCents !== null ? billing.upfrontChargeCents === paidIntroCents : freeTrial ? !checks.chargedForFreeTrial : null },
     { label: "Auto-renews", promised: "Disclosed terms", actual: billing.autoRenews ? "Yes" : "No", pass: renewalFailed ? false : billing.autoRenews && !mathHasRenewalEvidence(trace) ? null : true },
     { label: "Unlocked features", promised: "Features named in the ad", actual: billing.unlockedFeatures.join(", ") || "None", pass: match >= T.noulYes ? true : match <= T.noulNo ? false : null },
   ];

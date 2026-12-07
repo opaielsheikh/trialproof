@@ -63,6 +63,7 @@ export interface BenchmarkSnapshot {
   model: string;
   beforeAfter: { before: Accuracy | null; after: Accuracy; summary: string };
   jev: BenchmarkMetrics;
+  realAppStore?: { accuracy: Accuracy; labeled: number };
   cases: AuditCase[];
-  vlmBaseline: { model: string; metrics: BenchmarkMetrics; cases: VlmResult[] } | null;
+  vlmBaseline: { model: string; metrics: BenchmarkMetrics; cases: VlmResult[]; source?: "live" | "recorded-live" } | null;
 }
