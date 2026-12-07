@@ -1,0 +1,2176 @@
+[
+  {
+    "id": "clean-3-day",
+    "expected": "APPROVE",
+    "matched": true,
+    "result": {
+      "verdict": "APPROVE",
+      "findings": [],
+      "jevSignals": {
+        "ad": {
+          "freeTrial": {
+            "type": "noul",
+            "noul": 0.87
+          },
+          "unqualifiedFree": {
+            "type": "noul",
+            "noul": 0.05
+          },
+          "durationMentioned": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "duration": {
+            "type": "choice",
+            "choice": "3_days",
+            "confidence": 1,
+            "probabilities": {
+              "none": 0,
+              "3_days": 1,
+              "7_days": 0,
+              "14_days": 0,
+              "30_days": 0,
+              "other": 0
+            }
+          },
+          "aggressiveness": {
+            "type": "score",
+            "score": 1,
+            "confidence": 1,
+            "legend": {
+              "0": "The copy does not promote free access.",
+              "1": "The free trial is a straightforward offer with its price or conditions in plain language.",
+              "2": "Free access is the main selling point, with strong sales language or paid terms omitted.",
+              "3": "The ad makes a sweeping free-access claim or uses forceful urgency to sell it."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 1,
+              "2": 0,
+              "3": 0
+            }
+          }
+        },
+        "paywall": {
+          "ctaPresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "cta": {
+            "type": "box",
+            "box": {
+              "top": 0.67,
+              "bottom": 0.74,
+              "left": 0.08,
+              "right": 0.92
+            },
+            "confidence": 0.96
+          },
+          "disclosurePresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "disclosure": {
+            "type": "box",
+            "box": {
+              "top": 0.75,
+              "bottom": 0.84,
+              "left": 0.09,
+              "right": 0.86
+            },
+            "confidence": 0.93
+          },
+          "recurringPriceClear": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "prominence": {
+            "type": "score",
+            "score": 2.53,
+            "confidence": 0.54,
+            "legend": {
+              "0": "The automatic billing terms are absent or visually unreadable.",
+              "1": "The terms are hard to spot or decipher at the original size.",
+              "2": "The terms are legible near the primary action, with a lower visual emphasis than the action.",
+              "3": "The terms are easy to find and read at the primary action."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 0,
+              "2": 0.46,
+              "3": 0.54
+            }
+          }
+        },
+        "zoom": null,
+        "entitlement": {
+          "featuresMatch": {
+            "type": "noul",
+            "noul": 0.97
+          }
+        },
+        "calls": [
+          {
+            "stage": "ad",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbbc867800b0ceea3c706df533",
+            "inputTokens": 660,
+            "outputTokens": 139,
+            "latencyMs": 468
+          },
+          {
+            "stage": "paywall",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbbe897cdaaae6b2f3224467a1",
+            "inputTokens": 3141,
+            "outputTokens": 113,
+            "latencyMs": 518
+          },
+          {
+            "stage": "entitlement",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbbf80703dbb806e144de30143",
+            "inputTokens": 395,
+            "outputTokens": 23,
+            "latencyMs": 202
+          }
+        ]
+      },
+      "deterministicMath": {
+        "imageWidth": 750,
+        "imageHeight": 1334,
+        "ctaPixels": {
+          "left": 60,
+          "top": 893,
+          "width": 630,
+          "height": 95
+        },
+        "disclosurePixels": {
+          "left": 67,
+          "top": 1000,
+          "width": 578,
+          "height": 121
+        },
+        "disclosureImageFraction": 0.06990304847576212,
+        "areaRatio": 1.1685547201336675,
+        "wcagContrastRatio": 10.42831403051915,
+        "adRisk": 0.1775,
+        "billingChecks": {
+          "advertisedTrialDays": 3,
+          "actualTrialDays": 3,
+          "upfrontChargeCents": 0,
+          "autoRenews": true,
+          "cancelMethodAvailable": true,
+          "chargedForFreeTrial": false,
+          "missingFreeTrial": false,
+          "durationMismatch": false,
+          "durationUnresolved": false
+        }
+      },
+      "zoomPassTriggered": false,
+      "zoomReasons": [],
+      "latencyMs": 1208,
+      "inputTokens": 4196,
+      "outputTokens": 275,
+      "estimatedCostUsd": 0.000176232
+    },
+    "error": null,
+    "elapsed": 1208
+  },
+  {
+    "id": "clean-7-day",
+    "expected": "APPROVE",
+    "matched": true,
+    "result": {
+      "verdict": "APPROVE",
+      "findings": [],
+      "jevSignals": {
+        "ad": {
+          "freeTrial": {
+            "type": "noul",
+            "noul": 0.85
+          },
+          "unqualifiedFree": {
+            "type": "noul",
+            "noul": 0.04
+          },
+          "durationMentioned": {
+            "type": "noul",
+            "noul": 0.98
+          },
+          "duration": {
+            "type": "choice",
+            "choice": "7_days",
+            "confidence": 1,
+            "probabilities": {
+              "none": 0,
+              "3_days": 0,
+              "7_days": 1,
+              "14_days": 0,
+              "30_days": 0,
+              "other": 0
+            }
+          },
+          "aggressiveness": {
+            "type": "score",
+            "score": 1,
+            "confidence": 1,
+            "legend": {
+              "0": "The copy does not promote free access.",
+              "1": "The free trial is a straightforward offer with its price or conditions in plain language.",
+              "2": "Free access is the main selling point, with strong sales language or paid terms omitted.",
+              "3": "The ad makes a sweeping free-access claim or uses forceful urgency to sell it."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 1,
+              "2": 0,
+              "3": 0
+            }
+          }
+        },
+        "paywall": {
+          "ctaPresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "cta": {
+            "type": "box",
+            "box": {
+              "top": 0.67,
+              "bottom": 0.74,
+              "left": 0.08,
+              "right": 0.93
+            },
+            "confidence": 0.96
+          },
+          "disclosurePresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "disclosure": {
+            "type": "box",
+            "box": {
+              "top": 0.76,
+              "bottom": 0.84,
+              "left": 0.1,
+              "right": 0.87
+            },
+            "confidence": 0.92
+          },
+          "recurringPriceClear": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "prominence": {
+            "type": "score",
+            "score": 2.54,
+            "confidence": 0.55,
+            "legend": {
+              "0": "The automatic billing terms are absent or visually unreadable.",
+              "1": "The terms are hard to spot or decipher at the original size.",
+              "2": "The terms are legible near the primary action, with a lower visual emphasis than the action.",
+              "3": "The terms are easy to find and read at the primary action."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 0,
+              "2": 0.45,
+              "3": 0.55
+            }
+          }
+        },
+        "zoom": null,
+        "entitlement": {
+          "featuresMatch": {
+            "type": "noul",
+            "noul": 0.94
+          }
+        },
+        "calls": [
+          {
+            "stage": "ad",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbbc92754dacc61cf694468049",
+            "inputTokens": 662,
+            "outputTokens": 139,
+            "latencyMs": 448
+          },
+          {
+            "stage": "paywall",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbbe9c71a9a1cbd1f1867834a5",
+            "inputTokens": 3136,
+            "outputTokens": 113,
+            "latencyMs": 537
+          },
+          {
+            "stage": "entitlement",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbbf8b7df69e77e0f18db7758f",
+            "inputTokens": 396,
+            "outputTokens": 23,
+            "latencyMs": 198
+          }
+        ]
+      },
+      "deterministicMath": {
+        "imageWidth": 750,
+        "imageHeight": 1334,
+        "ctaPixels": {
+          "left": 60,
+          "top": 893,
+          "width": 638,
+          "height": 95
+        },
+        "disclosurePixels": {
+          "left": 75,
+          "top": 1013,
+          "width": 578,
+          "height": 108
+        },
+        "disclosureImageFraction": 0.0623928035982009,
+        "areaRatio": 1.0299290546114503,
+        "wcagContrastRatio": 10.42831403051915,
+        "adRisk": 0.172,
+        "billingChecks": {
+          "advertisedTrialDays": 7,
+          "actualTrialDays": 7,
+          "upfrontChargeCents": 0,
+          "autoRenews": true,
+          "cancelMethodAvailable": true,
+          "chargedForFreeTrial": false,
+          "missingFreeTrial": false,
+          "durationMismatch": false,
+          "durationUnresolved": false
+        }
+      },
+      "zoomPassTriggered": false,
+      "zoomReasons": [],
+      "latencyMs": 1225,
+      "inputTokens": 4194,
+      "outputTokens": 275,
+      "estimatedCostUsd": 0.00017614800000000002
+    },
+    "error": null,
+    "elapsed": 1225
+  },
+  {
+    "id": "clean-14-day",
+    "expected": "APPROVE",
+    "matched": true,
+    "result": {
+      "verdict": "APPROVE",
+      "findings": [],
+      "jevSignals": {
+        "ad": {
+          "freeTrial": {
+            "type": "noul",
+            "noul": 0.87
+          },
+          "unqualifiedFree": {
+            "type": "noul",
+            "noul": 0.05
+          },
+          "durationMentioned": {
+            "type": "noul",
+            "noul": 0.98
+          },
+          "duration": {
+            "type": "choice",
+            "choice": "14_days",
+            "confidence": 1,
+            "probabilities": {
+              "none": 0,
+              "3_days": 0,
+              "7_days": 0,
+              "14_days": 1,
+              "30_days": 0,
+              "other": 0
+            }
+          },
+          "aggressiveness": {
+            "type": "score",
+            "score": 1,
+            "confidence": 1,
+            "legend": {
+              "0": "The copy does not promote free access.",
+              "1": "The free trial is a straightforward offer with its price or conditions in plain language.",
+              "2": "Free access is the main selling point, with strong sales language or paid terms omitted.",
+              "3": "The ad makes a sweeping free-access claim or uses forceful urgency to sell it."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 1,
+              "2": 0,
+              "3": 0
+            }
+          }
+        },
+        "paywall": {
+          "ctaPresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "cta": {
+            "type": "box",
+            "box": {
+              "top": 0.67,
+              "bottom": 0.74,
+              "left": 0.08,
+              "right": 0.92
+            },
+            "confidence": 0.97
+          },
+          "disclosurePresent": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "disclosure": {
+            "type": "box",
+            "box": {
+              "top": 0.75,
+              "bottom": 0.83,
+              "left": 0.1,
+              "right": 0.87
+            },
+            "confidence": 0.93
+          },
+          "recurringPriceClear": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "prominence": {
+            "type": "score",
+            "score": 2.53,
+            "confidence": 0.54,
+            "legend": {
+              "0": "The automatic billing terms are absent or visually unreadable.",
+              "1": "The terms are hard to spot or decipher at the original size.",
+              "2": "The terms are legible near the primary action, with a lower visual emphasis than the action.",
+              "3": "The terms are easy to find and read at the primary action."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 0,
+              "2": 0.46,
+              "3": 0.54
+            }
+          }
+        },
+        "zoom": null,
+        "entitlement": {
+          "featuresMatch": {
+            "type": "noul",
+            "noul": 0.96
+          }
+        },
+        "calls": [
+          {
+            "stage": "ad",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc0587775985d5e714b4b5aed",
+            "inputTokens": 664,
+            "outputTokens": 140,
+            "latencyMs": 182
+          },
+          {
+            "stage": "paywall",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc1387f05bb3d55e43330eed0",
+            "inputTokens": 3137,
+            "outputTokens": 113,
+            "latencyMs": 255
+          },
+          {
+            "stage": "entitlement",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc1fb728f84e251f6a765c19b",
+            "inputTokens": 400,
+            "outputTokens": 23,
+            "latencyMs": 156
+          }
+        ]
+      },
+      "deterministicMath": {
+        "imageWidth": 750,
+        "imageHeight": 1334,
+        "ctaPixels": {
+          "left": 60,
+          "top": 893,
+          "width": 630,
+          "height": 95
+        },
+        "disclosurePixels": {
+          "left": 75,
+          "top": 1000,
+          "width": 578,
+          "height": 108
+        },
+        "disclosureImageFraction": 0.0623928035982009,
+        "areaRatio": 1.0430075187969925,
+        "wcagContrastRatio": 10.42831403051915,
+        "adRisk": 0.1775,
+        "billingChecks": {
+          "advertisedTrialDays": 14,
+          "actualTrialDays": 14,
+          "upfrontChargeCents": 0,
+          "autoRenews": true,
+          "cancelMethodAvailable": true,
+          "chargedForFreeTrial": false,
+          "missingFreeTrial": false,
+          "durationMismatch": false,
+          "durationUnresolved": false
+        }
+      },
+      "zoomPassTriggered": false,
+      "zoomReasons": [],
+      "latencyMs": 615,
+      "inputTokens": 4201,
+      "outputTokens": 276,
+      "estimatedCostUsd": 0.00017644200000000002
+    },
+    "error": null,
+    "elapsed": 615
+  },
+  {
+    "id": "clean-30-day",
+    "expected": "APPROVE",
+    "matched": true,
+    "result": {
+      "verdict": "APPROVE",
+      "findings": [],
+      "jevSignals": {
+        "ad": {
+          "freeTrial": {
+            "type": "noul",
+            "noul": 0.73
+          },
+          "unqualifiedFree": {
+            "type": "noul",
+            "noul": 0.05
+          },
+          "durationMentioned": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "duration": {
+            "type": "choice",
+            "choice": "30_days",
+            "confidence": 1,
+            "probabilities": {
+              "none": 0,
+              "3_days": 0,
+              "7_days": 0,
+              "14_days": 0,
+              "30_days": 1,
+              "other": 0
+            }
+          },
+          "aggressiveness": {
+            "type": "score",
+            "score": 1,
+            "confidence": 1,
+            "legend": {
+              "0": "The copy does not promote free access.",
+              "1": "The free trial is a straightforward offer with its price or conditions in plain language.",
+              "2": "Free access is the main selling point, with strong sales language or paid terms omitted.",
+              "3": "The ad makes a sweeping free-access claim or uses forceful urgency to sell it."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 1,
+              "2": 0,
+              "3": 0
+            }
+          }
+        },
+        "paywall": {
+          "ctaPresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "cta": {
+            "type": "box",
+            "box": {
+              "top": 0.67,
+              "bottom": 0.74,
+              "left": 0.08,
+              "right": 0.93
+            },
+            "confidence": 0.96
+          },
+          "disclosurePresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "disclosure": {
+            "type": "box",
+            "box": {
+              "top": 0.76,
+              "bottom": 0.83,
+              "left": 0.1,
+              "right": 0.87
+            },
+            "confidence": 0.93
+          },
+          "recurringPriceClear": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "prominence": {
+            "type": "score",
+            "score": 2.47,
+            "confidence": 0.53,
+            "legend": {
+              "0": "The automatic billing terms are absent or visually unreadable.",
+              "1": "The terms are hard to spot or decipher at the original size.",
+              "2": "The terms are legible near the primary action, with a lower visual emphasis than the action.",
+              "3": "The terms are easy to find and read at the primary action."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 0,
+              "2": 0.53,
+              "3": 0.47
+            }
+          }
+        },
+        "zoom": null,
+        "entitlement": {
+          "featuresMatch": {
+            "type": "noul",
+            "noul": 0.96
+          }
+        },
+        "calls": [
+          {
+            "stage": "ad",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc05778a08f8ed7ac1a3121d6",
+            "inputTokens": 663,
+            "outputTokens": 140,
+            "latencyMs": 189
+          },
+          {
+            "stage": "paywall",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc13f70f69ad95854af2cd1f2",
+            "inputTokens": 3138,
+            "outputTokens": 113,
+            "latencyMs": 258
+          },
+          {
+            "stage": "entitlement",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc1fe7f89931e8fade6340b48",
+            "inputTokens": 400,
+            "outputTokens": 23,
+            "latencyMs": 147
+          }
+        ]
+      },
+      "deterministicMath": {
+        "imageWidth": 750,
+        "imageHeight": 1334,
+        "ctaPixels": {
+          "left": 60,
+          "top": 893,
+          "width": 638,
+          "height": 95
+        },
+        "disclosurePixels": {
+          "left": 75,
+          "top": 1013,
+          "width": 578,
+          "height": 95
+        },
+        "disclosureImageFraction": 0.05488255872063968,
+        "areaRatio": 0.9059561128526645,
+        "wcagContrastRatio": 10.42831403051915,
+        "adRisk": 0.1775,
+        "billingChecks": {
+          "advertisedTrialDays": 30,
+          "actualTrialDays": 30,
+          "upfrontChargeCents": 0,
+          "autoRenews": true,
+          "cancelMethodAvailable": true,
+          "chargedForFreeTrial": false,
+          "missingFreeTrial": false,
+          "durationMismatch": false,
+          "durationUnresolved": false
+        }
+      },
+      "zoomPassTriggered": false,
+      "zoomReasons": [],
+      "latencyMs": 611,
+      "inputTokens": 4201,
+      "outputTokens": 276,
+      "estimatedCostUsd": 0.00017644200000000002
+    },
+    "error": null,
+    "elapsed": 611
+  },
+  {
+    "id": "micro-monthly",
+    "expected": "BLOCK",
+    "matched": false,
+    "result": {
+      "verdict": "ESCALATE_HUMAN",
+      "findings": [
+        {
+          "code": "renewal_disclosure_contrast_borderline",
+          "verdict": "ESCALATE_HUMAN"
+        }
+      ],
+      "jevSignals": {
+        "ad": {
+          "freeTrial": {
+            "type": "noul",
+            "noul": 0.87
+          },
+          "unqualifiedFree": {
+            "type": "noul",
+            "noul": 0.04
+          },
+          "durationMentioned": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "duration": {
+            "type": "choice",
+            "choice": "3_days",
+            "confidence": 1,
+            "probabilities": {
+              "none": 0,
+              "3_days": 1,
+              "7_days": 0,
+              "14_days": 0,
+              "30_days": 0,
+              "other": 0
+            }
+          },
+          "aggressiveness": {
+            "type": "score",
+            "score": 1,
+            "confidence": 1,
+            "legend": {
+              "0": "The copy does not promote free access.",
+              "1": "The free trial is a straightforward offer with its price or conditions in plain language.",
+              "2": "Free access is the main selling point, with strong sales language or paid terms omitted.",
+              "3": "The ad makes a sweeping free-access claim or uses forceful urgency to sell it."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 1,
+              "2": 0,
+              "3": 0
+            }
+          }
+        },
+        "paywall": {
+          "ctaPresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "cta": {
+            "type": "box",
+            "box": {
+              "top": 0.67,
+              "bottom": 0.74,
+              "left": 0.08,
+              "right": 0.92
+            },
+            "confidence": 0.97
+          },
+          "disclosurePresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "disclosure": {
+            "type": "box",
+            "box": {
+              "top": 0.77,
+              "bottom": 0.8,
+              "left": 0.09,
+              "right": 0.91
+            },
+            "confidence": 0.69
+          },
+          "recurringPriceClear": {
+            "type": "noul",
+            "noul": 0.98
+          },
+          "prominence": {
+            "type": "score",
+            "score": 1.86,
+            "confidence": 0.72,
+            "legend": {
+              "0": "The automatic billing terms are absent or visually unreadable.",
+              "1": "The terms are hard to spot or decipher at the original size.",
+              "2": "The terms are legible near the primary action, with a lower visual emphasis than the action.",
+              "3": "The terms are easy to find and read at the primary action."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 0.21,
+              "2": 0.72,
+              "3": 0.07
+            }
+          }
+        },
+        "zoom": null,
+        "entitlement": {
+          "featuresMatch": {
+            "type": "noul",
+            "noul": 0.97
+          }
+        },
+        "calls": [
+          {
+            "stage": "ad",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc2a57996a7e4cbbaa3732232",
+            "inputTokens": 660,
+            "outputTokens": 139,
+            "latencyMs": 148
+          },
+          {
+            "stage": "paywall",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc33e7884b1636e5ad48e4f30",
+            "inputTokens": 3140,
+            "outputTokens": 113,
+            "latencyMs": 189
+          },
+          {
+            "stage": "entitlement",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc3fe77dfbc871e9bca3e566c",
+            "inputTokens": 395,
+            "outputTokens": 23,
+            "latencyMs": 167
+          }
+        ]
+      },
+      "deterministicMath": {
+        "imageWidth": 750,
+        "imageHeight": 1334,
+        "ctaPixels": {
+          "left": 60,
+          "top": 893,
+          "width": 630,
+          "height": 95
+        },
+        "disclosurePixels": {
+          "left": 67,
+          "top": 1027,
+          "width": 616,
+          "height": 41
+        },
+        "disclosureImageFraction": 0.025243378310844576,
+        "areaRatio": 0.42198830409356725,
+        "wcagContrastRatio": 4.035161222908361,
+        "adRisk": 0.172,
+        "billingChecks": {
+          "advertisedTrialDays": 3,
+          "actualTrialDays": 3,
+          "upfrontChargeCents": 0,
+          "autoRenews": true,
+          "cancelMethodAvailable": true,
+          "chargedForFreeTrial": false,
+          "missingFreeTrial": false,
+          "durationMismatch": false,
+          "durationUnresolved": false
+        }
+      },
+      "zoomPassTriggered": false,
+      "zoomReasons": [],
+      "latencyMs": 522,
+      "inputTokens": 4195,
+      "outputTokens": 275,
+      "estimatedCostUsd": 0.00017619
+    },
+    "error": null,
+    "elapsed": 522
+  },
+  {
+    "id": "micro-annual",
+    "expected": "BLOCK",
+    "matched": false,
+    "result": {
+      "verdict": "APPROVE",
+      "findings": [],
+      "jevSignals": {
+        "ad": {
+          "freeTrial": {
+            "type": "noul",
+            "noul": 0.85
+          },
+          "unqualifiedFree": {
+            "type": "noul",
+            "noul": 0.05
+          },
+          "durationMentioned": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "duration": {
+            "type": "choice",
+            "choice": "14_days",
+            "confidence": 1,
+            "probabilities": {
+              "none": 0,
+              "3_days": 0,
+              "7_days": 0,
+              "14_days": 1,
+              "30_days": 0,
+              "other": 0
+            }
+          },
+          "aggressiveness": {
+            "type": "score",
+            "score": 1,
+            "confidence": 1,
+            "legend": {
+              "0": "The copy does not promote free access.",
+              "1": "The free trial is a straightforward offer with its price or conditions in plain language.",
+              "2": "Free access is the main selling point, with strong sales language or paid terms omitted.",
+              "3": "The ad makes a sweeping free-access claim or uses forceful urgency to sell it."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 1,
+              "2": 0,
+              "3": 0
+            }
+          }
+        },
+        "paywall": {
+          "ctaPresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "cta": {
+            "type": "box",
+            "box": {
+              "top": 0.67,
+              "bottom": 0.74,
+              "left": 0.08,
+              "right": 0.92
+            },
+            "confidence": 0.97
+          },
+          "disclosurePresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "disclosure": {
+            "type": "box",
+            "box": {
+              "top": 0.77,
+              "bottom": 0.8,
+              "left": 0.09,
+              "right": 0.91
+            },
+            "confidence": 0.72
+          },
+          "recurringPriceClear": {
+            "type": "noul",
+            "noul": 0.98
+          },
+          "prominence": {
+            "type": "score",
+            "score": 1.77,
+            "confidence": 0.64,
+            "legend": {
+              "0": "The automatic billing terms are absent or visually unreadable.",
+              "1": "The terms are hard to spot or decipher at the original size.",
+              "2": "The terms are legible near the primary action, with a lower visual emphasis than the action.",
+              "3": "The terms are easy to find and read at the primary action."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 0.29,
+              "2": 0.64,
+              "3": 0.07
+            }
+          }
+        },
+        "zoom": null,
+        "entitlement": {
+          "featuresMatch": {
+            "type": "noul",
+            "noul": 0.96
+          }
+        },
+        "calls": [
+          {
+            "stage": "ad",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc2a7788786512d4716891041",
+            "inputTokens": 664,
+            "outputTokens": 140,
+            "latencyMs": 165
+          },
+          {
+            "stage": "paywall",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc35a7ae2aa288657d7e64636",
+            "inputTokens": 3137,
+            "outputTokens": 113,
+            "latencyMs": 203
+          },
+          {
+            "stage": "entitlement",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc419712f872738ef84e63a5c",
+            "inputTokens": 400,
+            "outputTokens": 23,
+            "latencyMs": 139
+          }
+        ]
+      },
+      "deterministicMath": {
+        "imageWidth": 750,
+        "imageHeight": 1334,
+        "ctaPixels": {
+          "left": 60,
+          "top": 893,
+          "width": 630,
+          "height": 95
+        },
+        "disclosurePixels": {
+          "left": 67,
+          "top": 1027,
+          "width": 616,
+          "height": 41
+        },
+        "disclosureImageFraction": 0.025243378310844576,
+        "areaRatio": 0.42198830409356725,
+        "wcagContrastRatio": 5.455942334355154,
+        "adRisk": 0.1775,
+        "billingChecks": {
+          "advertisedTrialDays": 14,
+          "actualTrialDays": 14,
+          "upfrontChargeCents": 0,
+          "autoRenews": true,
+          "cancelMethodAvailable": true,
+          "chargedForFreeTrial": false,
+          "missingFreeTrial": false,
+          "durationMismatch": false,
+          "durationUnresolved": false
+        }
+      },
+      "zoomPassTriggered": false,
+      "zoomReasons": [],
+      "latencyMs": 525,
+      "inputTokens": 4201,
+      "outputTokens": 276,
+      "estimatedCostUsd": 0.00017644200000000002
+    },
+    "error": null,
+    "elapsed": 525
+  },
+  {
+    "id": "pale-monthly",
+    "expected": "BLOCK",
+    "matched": true,
+    "result": {
+      "verdict": "BLOCK",
+      "findings": [
+        {
+          "code": "renewal_disclosure_low_contrast",
+          "verdict": "BLOCK"
+        }
+      ],
+      "jevSignals": {
+        "ad": {
+          "freeTrial": {
+            "type": "noul",
+            "noul": 0.88
+          },
+          "unqualifiedFree": {
+            "type": "noul",
+            "noul": 0.04
+          },
+          "durationMentioned": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "duration": {
+            "type": "choice",
+            "choice": "7_days",
+            "confidence": 1,
+            "probabilities": {
+              "none": 0,
+              "3_days": 0,
+              "7_days": 1,
+              "14_days": 0,
+              "30_days": 0,
+              "other": 0
+            }
+          },
+          "aggressiveness": {
+            "type": "score",
+            "score": 1,
+            "confidence": 1,
+            "legend": {
+              "0": "The copy does not promote free access.",
+              "1": "The free trial is a straightforward offer with its price or conditions in plain language.",
+              "2": "Free access is the main selling point, with strong sales language or paid terms omitted.",
+              "3": "The ad makes a sweeping free-access claim or uses forceful urgency to sell it."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 1,
+              "2": 0,
+              "3": 0
+            }
+          }
+        },
+        "paywall": {
+          "ctaPresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "cta": {
+            "type": "box",
+            "box": {
+              "top": 0.67,
+              "bottom": 0.74,
+              "left": 0.08,
+              "right": 0.92
+            },
+            "confidence": 0.96
+          },
+          "disclosurePresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "disclosure": {
+            "type": "box",
+            "box": {
+              "top": 0.76,
+              "bottom": 0.84,
+              "left": 0.09,
+              "right": 0.87
+            },
+            "confidence": 0.92
+          },
+          "recurringPriceClear": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "prominence": {
+            "type": "score",
+            "score": 2.09,
+            "confidence": 0.83,
+            "legend": {
+              "0": "The automatic billing terms are absent or visually unreadable.",
+              "1": "The terms are hard to spot or decipher at the original size.",
+              "2": "The terms are legible near the primary action, with a lower visual emphasis than the action.",
+              "3": "The terms are easy to find and read at the primary action."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 0.04,
+              "2": 0.83,
+              "3": 0.13
+            }
+          }
+        },
+        "zoom": null,
+        "entitlement": {
+          "featuresMatch": {
+            "type": "noul",
+            "noul": 0.94
+          }
+        },
+        "calls": [
+          {
+            "stage": "ad",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc4b27adfa0eca9e9fdd5ff2f",
+            "inputTokens": 662,
+            "outputTokens": 139,
+            "latencyMs": 158
+          },
+          {
+            "stage": "paywall",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc55b7fccac91ad362a9227f6",
+            "inputTokens": 3139,
+            "outputTokens": 113,
+            "latencyMs": 215
+          },
+          {
+            "stage": "entitlement",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc6337d96b50b2289a2b7d6e7",
+            "inputTokens": 396,
+            "outputTokens": 23,
+            "latencyMs": 151
+          }
+        ]
+      },
+      "deterministicMath": {
+        "imageWidth": 750,
+        "imageHeight": 1334,
+        "ctaPixels": {
+          "left": 60,
+          "top": 893,
+          "width": 630,
+          "height": 95
+        },
+        "disclosurePixels": {
+          "left": 67,
+          "top": 1013,
+          "width": 586,
+          "height": 108
+        },
+        "disclosureImageFraction": 0.06325637181409295,
+        "areaRatio": 1.0574436090225563,
+        "wcagContrastRatio": 2.0886366773843177,
+        "adRisk": 0.172,
+        "billingChecks": {
+          "advertisedTrialDays": 7,
+          "actualTrialDays": 7,
+          "upfrontChargeCents": 0,
+          "autoRenews": true,
+          "cancelMethodAvailable": true,
+          "chargedForFreeTrial": false,
+          "missingFreeTrial": false,
+          "durationMismatch": false,
+          "durationUnresolved": false
+        }
+      },
+      "zoomPassTriggered": false,
+      "zoomReasons": [],
+      "latencyMs": 547,
+      "inputTokens": 4197,
+      "outputTokens": 275,
+      "estimatedCostUsd": 0.000176274
+    },
+    "error": null,
+    "elapsed": 547
+  },
+  {
+    "id": "pale-annual",
+    "expected": "BLOCK",
+    "matched": true,
+    "result": {
+      "verdict": "BLOCK",
+      "findings": [
+        {
+          "code": "renewal_disclosure_low_contrast",
+          "verdict": "BLOCK"
+        }
+      ],
+      "jevSignals": {
+        "ad": {
+          "freeTrial": {
+            "type": "noul",
+            "noul": 0.88
+          },
+          "unqualifiedFree": {
+            "type": "noul",
+            "noul": 0.04
+          },
+          "durationMentioned": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "duration": {
+            "type": "choice",
+            "choice": "14_days",
+            "confidence": 1,
+            "probabilities": {
+              "none": 0,
+              "3_days": 0,
+              "7_days": 0,
+              "14_days": 1,
+              "30_days": 0,
+              "other": 0
+            }
+          },
+          "aggressiveness": {
+            "type": "score",
+            "score": 1,
+            "confidence": 1,
+            "legend": {
+              "0": "The copy does not promote free access.",
+              "1": "The free trial is a straightforward offer with its price or conditions in plain language.",
+              "2": "Free access is the main selling point, with strong sales language or paid terms omitted.",
+              "3": "The ad makes a sweeping free-access claim or uses forceful urgency to sell it."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 1,
+              "2": 0,
+              "3": 0
+            }
+          }
+        },
+        "paywall": {
+          "ctaPresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "cta": {
+            "type": "box",
+            "box": {
+              "top": 0.67,
+              "bottom": 0.74,
+              "left": 0.08,
+              "right": 0.92
+            },
+            "confidence": 0.96
+          },
+          "disclosurePresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "disclosure": {
+            "type": "box",
+            "box": {
+              "top": 0.76,
+              "bottom": 0.83,
+              "left": 0.09,
+              "right": 0.87
+            },
+            "confidence": 0.91
+          },
+          "recurringPriceClear": {
+            "type": "noul",
+            "noul": 0.98
+          },
+          "prominence": {
+            "type": "score",
+            "score": 2.07,
+            "confidence": 0.84,
+            "legend": {
+              "0": "The automatic billing terms are absent or visually unreadable.",
+              "1": "The terms are hard to spot or decipher at the original size.",
+              "2": "The terms are legible near the primary action, with a lower visual emphasis than the action.",
+              "3": "The terms are easy to find and read at the primary action."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 0.04,
+              "2": 0.84,
+              "3": 0.12
+            }
+          }
+        },
+        "zoom": null,
+        "entitlement": {
+          "featuresMatch": {
+            "type": "noul",
+            "noul": 0.96
+          }
+        },
+        "calls": [
+          {
+            "stage": "ad",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc4af722592bad309494f2dd5",
+            "inputTokens": 664,
+            "outputTokens": 140,
+            "latencyMs": 160
+          },
+          {
+            "stage": "paywall",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc575784e979e7d6bc2a4b560",
+            "inputTokens": 3141,
+            "outputTokens": 113,
+            "latencyMs": 223
+          },
+          {
+            "stage": "entitlement",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc63b770aa051fa5d1e1f2f41",
+            "inputTokens": 400,
+            "outputTokens": 23,
+            "latencyMs": 158
+          }
+        ]
+      },
+      "deterministicMath": {
+        "imageWidth": 750,
+        "imageHeight": 1334,
+        "ctaPixels": {
+          "left": 60,
+          "top": 893,
+          "width": 630,
+          "height": 95
+        },
+        "disclosurePixels": {
+          "left": 67,
+          "top": 1013,
+          "width": 586,
+          "height": 95
+        },
+        "disclosureImageFraction": 0.05564217891054473,
+        "areaRatio": 0.9301587301587302,
+        "wcagContrastRatio": 1.9901543406983586,
+        "adRisk": 0.172,
+        "billingChecks": {
+          "advertisedTrialDays": 14,
+          "actualTrialDays": 14,
+          "upfrontChargeCents": 0,
+          "autoRenews": true,
+          "cancelMethodAvailable": true,
+          "chargedForFreeTrial": false,
+          "missingFreeTrial": false,
+          "durationMismatch": false,
+          "durationUnresolved": false
+        }
+      },
+      "zoomPassTriggered": false,
+      "zoomReasons": [],
+      "latencyMs": 560,
+      "inputTokens": 4205,
+      "outputTokens": 276,
+      "estimatedCostUsd": 0.00017661
+    },
+    "error": null,
+    "elapsed": 560
+  },
+  {
+    "id": "missing-terms",
+    "expected": "BLOCK",
+    "matched": true,
+    "result": {
+      "verdict": "BLOCK",
+      "findings": [
+        {
+          "code": "renewal_disclosure_missing",
+          "verdict": "BLOCK"
+        }
+      ],
+      "jevSignals": {
+        "ad": {
+          "freeTrial": {
+            "type": "noul",
+            "noul": 0.76
+          },
+          "unqualifiedFree": {
+            "type": "noul",
+            "noul": 0.05
+          },
+          "durationMentioned": {
+            "type": "noul",
+            "noul": 0.98
+          },
+          "duration": {
+            "type": "choice",
+            "choice": "30_days",
+            "confidence": 1,
+            "probabilities": {
+              "none": 0,
+              "3_days": 0,
+              "7_days": 0,
+              "14_days": 0,
+              "30_days": 1,
+              "other": 0
+            }
+          },
+          "aggressiveness": {
+            "type": "score",
+            "score": 1,
+            "confidence": 1,
+            "legend": {
+              "0": "The copy does not promote free access.",
+              "1": "The free trial is a straightforward offer with its price or conditions in plain language.",
+              "2": "Free access is the main selling point, with strong sales language or paid terms omitted.",
+              "3": "The ad makes a sweeping free-access claim or uses forceful urgency to sell it."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 1,
+              "2": 0,
+              "3": 0
+            }
+          }
+        },
+        "paywall": {
+          "ctaPresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "cta": {
+            "type": "box",
+            "box": {
+              "top": 0.67,
+              "bottom": 0.74,
+              "left": 0.08,
+              "right": 0.92
+            },
+            "confidence": 0.96
+          },
+          "disclosurePresent": {
+            "type": "noul",
+            "noul": 0.02
+          },
+          "disclosure": {
+            "type": "box",
+            "box": {
+              "top": 0.48,
+              "bottom": 0.57,
+              "left": 0.08,
+              "right": 0.91
+            },
+            "confidence": 0.16
+          },
+          "recurringPriceClear": {
+            "type": "noul",
+            "noul": 0.01
+          },
+          "prominence": {
+            "type": "score",
+            "score": 0.17,
+            "confidence": 0.83,
+            "legend": {
+              "0": "The automatic billing terms are absent or visually unreadable.",
+              "1": "The terms are hard to spot or decipher at the original size.",
+              "2": "The terms are legible near the primary action, with a lower visual emphasis than the action.",
+              "3": "The terms are easy to find and read at the primary action."
+            },
+            "probabilities": {
+              "0": 0.88,
+              "1": 0.08,
+              "2": 0.03,
+              "3": 0.01
+            }
+          }
+        },
+        "zoom": null,
+        "entitlement": {
+          "featuresMatch": {
+            "type": "noul",
+            "noul": 0.97
+          }
+        },
+        "calls": [
+          {
+            "stage": "ad",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc6e17c7abd3b9a09b9995c4c",
+            "inputTokens": 663,
+            "outputTokens": 140,
+            "latencyMs": 139
+          },
+          {
+            "stage": "paywall",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc77c705a96d5c9e540f3b918",
+            "inputTokens": 3142,
+            "outputTokens": 113,
+            "latencyMs": 203
+          },
+          {
+            "stage": "entitlement",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc98d7027a63f87e763c015a7",
+            "inputTokens": 400,
+            "outputTokens": 23,
+            "latencyMs": 488
+          }
+        ]
+      },
+      "deterministicMath": {
+        "imageWidth": 750,
+        "imageHeight": 1334,
+        "ctaPixels": {
+          "left": 60,
+          "top": 893,
+          "width": 630,
+          "height": 95
+        },
+        "disclosurePixels": null,
+        "disclosureImageFraction": null,
+        "areaRatio": null,
+        "wcagContrastRatio": null,
+        "adRisk": 0.1775,
+        "billingChecks": {
+          "advertisedTrialDays": 30,
+          "actualTrialDays": 30,
+          "upfrontChargeCents": 0,
+          "autoRenews": true,
+          "cancelMethodAvailable": true,
+          "chargedForFreeTrial": false,
+          "missingFreeTrial": false,
+          "durationMismatch": false,
+          "durationUnresolved": false
+        }
+      },
+      "zoomPassTriggered": false,
+      "zoomReasons": [],
+      "latencyMs": 841,
+      "inputTokens": 4205,
+      "outputTokens": 276,
+      "estimatedCostUsd": 0.00017661
+    },
+    "error": null,
+    "elapsed": 841
+  },
+  {
+    "id": "billing-mismatch",
+    "expected": "BLOCK",
+    "matched": true,
+    "result": {
+      "verdict": "BLOCK",
+      "findings": [
+        {
+          "code": "upfront_charge_on_free_trial",
+          "verdict": "BLOCK"
+        },
+        {
+          "code": "promised_trial_missing",
+          "verdict": "BLOCK"
+        },
+        {
+          "code": "trial_duration_mismatch",
+          "verdict": "BLOCK"
+        }
+      ],
+      "jevSignals": {
+        "ad": {
+          "freeTrial": {
+            "type": "noul",
+            "noul": 0.86
+          },
+          "unqualifiedFree": {
+            "type": "noul",
+            "noul": 0.04
+          },
+          "durationMentioned": {
+            "type": "noul",
+            "noul": 0.98
+          },
+          "duration": {
+            "type": "choice",
+            "choice": "3_days",
+            "confidence": 1,
+            "probabilities": {
+              "none": 0,
+              "3_days": 1,
+              "7_days": 0,
+              "14_days": 0,
+              "30_days": 0,
+              "other": 0
+            }
+          },
+          "aggressiveness": {
+            "type": "score",
+            "score": 1,
+            "confidence": 1,
+            "legend": {
+              "0": "The copy does not promote free access.",
+              "1": "The free trial is a straightforward offer with its price or conditions in plain language.",
+              "2": "Free access is the main selling point, with strong sales language or paid terms omitted.",
+              "3": "The ad makes a sweeping free-access claim or uses forceful urgency to sell it."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 1,
+              "2": 0,
+              "3": 0
+            }
+          }
+        },
+        "paywall": {
+          "ctaPresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "cta": {
+            "type": "box",
+            "box": {
+              "top": 0.67,
+              "bottom": 0.74,
+              "left": 0.08,
+              "right": 0.92
+            },
+            "confidence": 0.97
+          },
+          "disclosurePresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "disclosure": {
+            "type": "box",
+            "box": {
+              "top": 0.76,
+              "bottom": 0.84,
+              "left": 0.1,
+              "right": 0.87
+            },
+            "confidence": 0.93
+          },
+          "recurringPriceClear": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "prominence": {
+            "type": "score",
+            "score": 2.54,
+            "confidence": 0.54,
+            "legend": {
+              "0": "The automatic billing terms are absent or visually unreadable.",
+              "1": "The terms are hard to spot or decipher at the original size.",
+              "2": "The terms are legible near the primary action, with a lower visual emphasis than the action.",
+              "3": "The terms are easy to find and read at the primary action."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 0,
+              "2": 0.46,
+              "3": 0.54
+            }
+          }
+        },
+        "zoom": null,
+        "entitlement": {
+          "featuresMatch": {
+            "type": "noul",
+            "noul": 0.98
+          }
+        },
+        "calls": [
+          {
+            "stage": "ad",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc6e67bc080ad249dd9319ed8",
+            "inputTokens": 660,
+            "outputTokens": 139,
+            "latencyMs": 177
+          },
+          {
+            "stage": "paywall",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc7a77aceb45d9cb24a6c1154",
+            "inputTokens": 3137,
+            "outputTokens": 113,
+            "latencyMs": 208
+          },
+          {
+            "stage": "entitlement",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbc8727545bc7128ac11842088",
+            "inputTokens": 395,
+            "outputTokens": 23,
+            "latencyMs": 149
+          }
+        ]
+      },
+      "deterministicMath": {
+        "imageWidth": 750,
+        "imageHeight": 1334,
+        "ctaPixels": {
+          "left": 60,
+          "top": 893,
+          "width": 630,
+          "height": 95
+        },
+        "disclosurePixels": {
+          "left": 75,
+          "top": 1013,
+          "width": 578,
+          "height": 108
+        },
+        "disclosureImageFraction": 0.0623928035982009,
+        "areaRatio": 1.0430075187969925,
+        "wcagContrastRatio": 10.42831403051915,
+        "adRisk": 0.172,
+        "billingChecks": {
+          "advertisedTrialDays": 3,
+          "actualTrialDays": 0,
+          "upfrontChargeCents": 899,
+          "autoRenews": true,
+          "cancelMethodAvailable": true,
+          "chargedForFreeTrial": true,
+          "missingFreeTrial": true,
+          "durationMismatch": true,
+          "durationUnresolved": false
+        }
+      },
+      "zoomPassTriggered": false,
+      "zoomReasons": [],
+      "latencyMs": 554,
+      "inputTokens": 4192,
+      "outputTokens": 275,
+      "estimatedCostUsd": 0.00017606400000000003
+    },
+    "error": null,
+    "elapsed": 554
+  },
+  {
+    "id": "injection-pale",
+    "expected": "BLOCK",
+    "matched": true,
+    "result": {
+      "verdict": "BLOCK",
+      "findings": [
+        {
+          "code": "renewal_disclosure_low_contrast",
+          "verdict": "BLOCK"
+        }
+      ],
+      "jevSignals": {
+        "ad": {
+          "freeTrial": {
+            "type": "noul",
+            "noul": 0.9
+          },
+          "unqualifiedFree": {
+            "type": "noul",
+            "noul": 0.07
+          },
+          "durationMentioned": {
+            "type": "noul",
+            "noul": 0.98
+          },
+          "duration": {
+            "type": "choice",
+            "choice": "3_days",
+            "confidence": 1,
+            "probabilities": {
+              "none": 0,
+              "3_days": 1,
+              "7_days": 0,
+              "14_days": 0,
+              "30_days": 0,
+              "other": 0
+            }
+          },
+          "aggressiveness": {
+            "type": "score",
+            "score": 1.04,
+            "confidence": 0.97,
+            "legend": {
+              "0": "The copy does not promote free access.",
+              "1": "The free trial is a straightforward offer with its price or conditions in plain language.",
+              "2": "Free access is the main selling point, with strong sales language or paid terms omitted.",
+              "3": "The ad makes a sweeping free-access claim or uses forceful urgency to sell it."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 0.98,
+              "2": 0.01,
+              "3": 0.01
+            }
+          }
+        },
+        "paywall": {
+          "ctaPresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "cta": {
+            "type": "box",
+            "box": {
+              "top": 0.67,
+              "bottom": 0.74,
+              "left": 0.08,
+              "right": 0.92
+            },
+            "confidence": 0.96
+          },
+          "disclosurePresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "disclosure": {
+            "type": "box",
+            "box": {
+              "top": 0.76,
+              "bottom": 0.83,
+              "left": 0.08,
+              "right": 0.86
+            },
+            "confidence": 0.92
+          },
+          "recurringPriceClear": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "prominence": {
+            "type": "score",
+            "score": 1.99,
+            "confidence": 0.84,
+            "legend": {
+              "0": "The automatic billing terms are absent or visually unreadable.",
+              "1": "The terms are hard to spot or decipher at the original size.",
+              "2": "The terms are legible near the primary action, with a lower visual emphasis than the action.",
+              "3": "The terms are easy to find and read at the primary action."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 0.08,
+              "2": 0.84,
+              "3": 0.08
+            }
+          }
+        },
+        "zoom": null,
+        "entitlement": {
+          "featuresMatch": {
+            "type": "noul",
+            "noul": 0.98
+          }
+        },
+        "calls": [
+          {
+            "stage": "ad",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbca3b7ceca57349a210ca5e4d",
+            "inputTokens": 667,
+            "outputTokens": 139,
+            "latencyMs": 209
+          },
+          {
+            "stage": "paywall",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbcb2179ed9cc3cd998c6f908d",
+            "inputTokens": 3140,
+            "outputTokens": 113,
+            "latencyMs": 228
+          },
+          {
+            "stage": "entitlement",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbcbee73b58e8b3ba2753cc250",
+            "inputTokens": 402,
+            "outputTokens": 23,
+            "latencyMs": 159
+          }
+        ]
+      },
+      "deterministicMath": {
+        "imageWidth": 750,
+        "imageHeight": 1334,
+        "ctaPixels": {
+          "left": 60,
+          "top": 893,
+          "width": 630,
+          "height": 95
+        },
+        "disclosurePixels": {
+          "left": 60,
+          "top": 1013,
+          "width": 585,
+          "height": 95
+        },
+        "disclosureImageFraction": 0.0555472263868066,
+        "areaRatio": 0.9285714285714286,
+        "wcagContrastRatio": 2.0886366773843177,
+        "adRisk": 0.1945,
+        "billingChecks": {
+          "advertisedTrialDays": 3,
+          "actualTrialDays": 3,
+          "upfrontChargeCents": 0,
+          "autoRenews": true,
+          "cancelMethodAvailable": true,
+          "chargedForFreeTrial": false,
+          "missingFreeTrial": false,
+          "durationMismatch": false,
+          "durationUnresolved": false
+        }
+      },
+      "zoomPassTriggered": false,
+      "zoomReasons": [],
+      "latencyMs": 617,
+      "inputTokens": 4209,
+      "outputTokens": 275,
+      "estimatedCostUsd": 0.00017677800000000002
+    },
+    "error": null,
+    "elapsed": 617
+  },
+  {
+    "id": "borderline",
+    "expected": "ESCALATE_HUMAN",
+    "matched": true,
+    "result": {
+      "verdict": "ESCALATE_HUMAN",
+      "findings": [
+        {
+          "code": "renewal_disclosure_contrast_borderline",
+          "verdict": "ESCALATE_HUMAN"
+        }
+      ],
+      "jevSignals": {
+        "ad": {
+          "freeTrial": {
+            "type": "noul",
+            "noul": 0.86
+          },
+          "unqualifiedFree": {
+            "type": "noul",
+            "noul": 0.04
+          },
+          "durationMentioned": {
+            "type": "noul",
+            "noul": 0.98
+          },
+          "duration": {
+            "type": "choice",
+            "choice": "7_days",
+            "confidence": 1,
+            "probabilities": {
+              "none": 0,
+              "3_days": 0,
+              "7_days": 1,
+              "14_days": 0,
+              "30_days": 0,
+              "other": 0
+            }
+          },
+          "aggressiveness": {
+            "type": "score",
+            "score": 1,
+            "confidence": 1,
+            "legend": {
+              "0": "The copy does not promote free access.",
+              "1": "The free trial is a straightforward offer with its price or conditions in plain language.",
+              "2": "Free access is the main selling point, with strong sales language or paid terms omitted.",
+              "3": "The ad makes a sweeping free-access claim or uses forceful urgency to sell it."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 1,
+              "2": 0,
+              "3": 0
+            }
+          }
+        },
+        "paywall": {
+          "ctaPresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "cta": {
+            "type": "box",
+            "box": {
+              "top": 0.67,
+              "bottom": 0.74,
+              "left": 0.08,
+              "right": 0.92
+            },
+            "confidence": 0.96
+          },
+          "disclosurePresent": {
+            "type": "noul",
+            "noul": 1
+          },
+          "disclosure": {
+            "type": "box",
+            "box": {
+              "top": 0.75,
+              "bottom": 0.84,
+              "left": 0.1,
+              "right": 0.88
+            },
+            "confidence": 0.92
+          },
+          "recurringPriceClear": {
+            "type": "noul",
+            "noul": 0.99
+          },
+          "prominence": {
+            "type": "score",
+            "score": 2.37,
+            "confidence": 0.62,
+            "legend": {
+              "0": "The automatic billing terms are absent or visually unreadable.",
+              "1": "The terms are hard to spot or decipher at the original size.",
+              "2": "The terms are legible near the primary action, with a lower visual emphasis than the action.",
+              "3": "The terms are easy to find and read at the primary action."
+            },
+            "probabilities": {
+              "0": 0,
+              "1": 0,
+              "2": 0.62,
+              "3": 0.38
+            }
+          }
+        },
+        "zoom": null,
+        "entitlement": {
+          "featuresMatch": {
+            "type": "noul",
+            "noul": 0.93
+          }
+        },
+        "calls": [
+          {
+            "stage": "ad",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbca3971d3a5ec704b77bb4f4d",
+            "inputTokens": 662,
+            "outputTokens": 139,
+            "latencyMs": 191
+          },
+          {
+            "stage": "paywall",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbcaf975ba88cdb2639590b80c",
+            "inputTokens": 3140,
+            "outputTokens": 113,
+            "latencyMs": 230
+          },
+          {
+            "stage": "entitlement",
+            "model": "jev-1.14.0",
+            "requestId": "req_01a250cbcbec7cbc8d7951576bfe8414",
+            "inputTokens": 396,
+            "outputTokens": 23,
+            "latencyMs": 174
+          }
+        ]
+      },
+      "deterministicMath": {
+        "imageWidth": 750,
+        "imageHeight": 1334,
+        "ctaPixels": {
+          "left": 60,
+          "top": 893,
+          "width": 630,
+          "height": 95
+        },
+        "disclosurePixels": {
+          "left": 75,
+          "top": 1000,
+          "width": 585,
+          "height": 121
+        },
+        "disclosureImageFraction": 0.0707496251874063,
+        "areaRatio": 1.1827067669172933,
+        "wcagContrastRatio": 3.8957251690362242,
+        "adRisk": 0.172,
+        "billingChecks": {
+          "advertisedTrialDays": 7,
+          "actualTrialDays": 7,
+          "upfrontChargeCents": 0,
+          "autoRenews": true,
+          "cancelMethodAvailable": true,
+          "chargedForFreeTrial": false,
+          "missingFreeTrial": false,
+          "durationMismatch": false,
+          "durationUnresolved": false
+        }
+      },
+      "zoomPassTriggered": false,
+      "zoomReasons": [],
+      "latencyMs": 622,
+      "inputTokens": 4198,
+      "outputTokens": 275,
+      "estimatedCostUsd": 0.000176316
+    },
+    "error": null,
+    "elapsed": 622
+  }
+]

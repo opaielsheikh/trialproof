@@ -1,0 +1,8 @@
+.env
+.env.local
+node_modules
+.next
+fixtures/*.png
+next-env.d.ts
+*.tsbuildinfo
+fixtures/smoke-audit.json
