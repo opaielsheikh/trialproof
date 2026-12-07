@@ -32,8 +32,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await verifyTrial({ adCopy, billing, paywall: Buffer.from(await paywall.arrayBuffer()) }, undefined, request.signal);
-    return Response.json(result);
+    const bytes = Buffer.from(await paywall.arrayBuffer());
+    const webp = bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
+    let previewPngBase64: string | undefined;
+    const result = await verifyTrial({ adCopy, billing, paywall: bytes }, undefined, request.signal,
+      webp ? png => { previewPngBase64 = png.toString("base64"); } : undefined);
+    return Response.json(previewPngBase64 ? { ...result, previewPngBase64 } : result);
   } catch (error) {
     if (error instanceof VerificationInputError) return Response.json({ error: error.message }, { status: 400 });
     if (error instanceof JevRequestError) {

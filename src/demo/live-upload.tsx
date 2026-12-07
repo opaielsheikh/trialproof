@@ -9,10 +9,12 @@ import { EmptyState, Icon } from "./primitives";
 import { isVerdict, type AuditCase, type AuditTrace } from "./types";
 
 const presets = [
-  { id: "clean-3-day", label: "3-Day Free Trial" },
-  { id: "billing-mismatch", label: "Sneaky Immediate Charge" },
-  { id: "clean-7-day", label: "7-Day Free Trial" },
-];
+  { id: "calm", sampleId: "real:calm-paywall-6.webp", label: "Calm 7-Day Trial", imageSrc: "/real-samples/calm-paywall-6.webp" },
+  { id: "headspace", sampleId: "real:headspace-sleep-meditation-paywall-6.webp", label: "Headspace 14-Day Trial", imageSrc: "/real-samples/headspace-sleep-meditation-paywall-6.webp" },
+  { id: "mismatch", sampleId: "clean-7-day", label: "Bait & Switch Mismatch", imageSrc: "/real-samples/calm-paywall-6.webp" },
+  { id: "immediate-charge", sampleId: "clean-7-day", label: "Sneaky Immediate Charge", imageSrc: "/fixtures/clean-7-day.png" },
+] as const;
+type Preset = typeof presets[number];
 type ReadyCase = AuditCase & { trace: AuditTrace };
 const MAX_FILE_BYTES = 16 * 1024 * 1024;
 
@@ -25,7 +27,7 @@ function isAuditTrace(value: unknown): value is AuditTrace {
 
 export function LiveUpload({ cases }: { cases: AuditCase[] }) {
   const [file, setFile] = useState<File | null>(null);
-  const [preset, setPreset] = useState<AuditCase | null>(null);
+  const [preset, setPreset] = useState<Preset | null>(null);
   const [adCopy, setAdCopy] = useState("");
   const [billingText, setBillingText] = useState(JSON.stringify({ trialDays: 3, upfrontChargeCents: 0, autoRenews: true, cancelMethod: "Account settings", unlockedFeatures: [] }, null, 2));
   const [result, setResult] = useState<ReadyCase | null>(null);
@@ -40,8 +42,8 @@ export function LiveUpload({ cases }: { cases: AuditCase[] }) {
 
   function selectFile(next: File | undefined) {
     if (!next || busy) return;
-    if (!/\.(png|jpe?g)$/i.test(next.name) && !["image/png", "image/jpeg"].includes(next.type)) {
-      setError("Choose a PNG or JPEG screenshot.");
+    if (!/\.(png|jpe?g|webp)$/i.test(next.name) && !["image/png", "image/jpeg", "image/webp"].includes(next.type)) {
+      setError("Choose a PNG, JPEG, or WebP screenshot.");
       return;
     }
     if (!next.size || next.size > MAX_FILE_BYTES) { setError("Choose a non-empty image up to 16 MB."); return; }
@@ -50,13 +52,14 @@ export function LiveUpload({ cases }: { cases: AuditCase[] }) {
     setPreset(null);
   }
 
-  function usePreset(entry: AuditCase) {
+  function usePreset(choice: Preset, entry: AuditCase) {
     setError(null);
-    setFile(null);
-    setPreset(entry);
+    setResult(null);
+    setPreset(choice);
     setAdCopy(entry.adCopy);
-    setBillingText(JSON.stringify(entry.billing, null, 2));
-    if (inputRef.current) inputRef.current.value = "";
+    setBillingText(JSON.stringify(choice.id === "immediate-charge" ? {
+      ...entry.billing, trialDays: 0, upfrontChargeCents: 6999,
+    } : entry.billing, null, 2));
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -76,12 +79,15 @@ export function LiveUpload({ cases }: { cases: AuditCase[] }) {
       if (!selected && preset) {
         const image = await fetch(preset.imageSrc, { signal: controller.signal });
         if (!image.ok) throw new Error("This preset screenshot could not be loaded.");
-        selected = new File([await image.blob()], `${preset.id}.png`, { type: "image/png" });
+        const blob = await image.blob();
+        selected = new File([blob], preset.imageSrc.split("/").at(-1)!, { type: blob.type });
       }
       if (!selected) throw new Error("Choose a screenshot to continue.");
-      let image: File;
-      try { image = await normalizedUpload(selected); }
-      catch { throw new Error("This screenshot could not be decoded. Choose a valid PNG or JPEG."); }
+      let image = selected;
+      if (selected.type !== "image/webp" && !/\.webp$/i.test(selected.name)) {
+        try { image = await normalizedUpload(selected); }
+        catch { throw new Error("This screenshot could not be decoded. Choose a valid PNG, JPEG, or WebP."); }
+      }
       const form = new FormData();
       form.set("paywall", image);
       form.set("adCopy", adCopy.trim());
@@ -95,8 +101,11 @@ export function LiveUpload({ cases }: { cases: AuditCase[] }) {
         throw new Error(response.status === 502 ? "The verification service could not reach Jev. Try again shortly." : detail);
       }
       if (!isAuditTrace(value)) throw new Error("The verification service returned an unexpected response. Try again.");
-      setResult({ id: "live-upload", title: image.name, group: "Real App Store", imageSrc: URL.createObjectURL(image),
-        adCopy: adCopy.trim(), billing, assumedBilling: false, expectedVerdict: null, trace: value, source: "live", error: null });
+      const { previewPngBase64, ...trace } = value as AuditTrace & { previewPngBase64?: string };
+      const preview = typeof previewPngBase64 === "string" ?
+        new Blob([Uint8Array.from(atob(previewPngBase64), character => character.charCodeAt(0))], { type: "image/png" }) : image;
+      setResult({ id: "live-upload", title: image.name, group: "Real App Store", imageSrc: URL.createObjectURL(preview),
+        adCopy: adCopy.trim(), billing, assumedBilling: false, expectedVerdict: null, trace, source: "live", error: null });
     } catch (error) {
       if (!controller.signal.aborted) setError(error instanceof Error && error.name === "TimeoutError" ? "The audit timed out. Try again." :
         error instanceof Error ? error.message : "Unable to finish this audit.");
@@ -110,9 +119,9 @@ export function LiveUpload({ cases }: { cases: AuditCase[] }) {
     <section className="surface p-5 sm:p-6" aria-labelledby="live-title">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3"><div><h2 id="live-title" className="text-[19px] font-semibold tracking-tight">Live Upload Test</h2><p className="mt-1 text-sm text-muted">Audit a paywall and its billing record with Jev.</p></div><span className="pill blue"><span className="status-dot" />Live API</span></div>
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <div className="flex flex-wrap gap-2" aria-label="Quick presets">{presets.map(({ id, label }) => {
-          const entry = cases.find(item => item.id === id);
-          return <button type="button" className={`button-secondary text-xs ${preset?.id === id ? "selected-button" : ""}`} disabled={busy || !entry} key={id} onClick={() => entry && usePreset(entry)}>{label}</button>;
+        <div className="flex flex-wrap gap-2" aria-label="Quick presets">{presets.map(choice => {
+          const entry = cases.find(item => item.id === choice.sampleId);
+          return <button type="button" className={`button-secondary text-xs ${preset?.id === choice.id ? "selected-button" : ""}`} disabled={busy || !entry} key={choice.id} onClick={() => entry && usePreset(choice, entry)}>{choice.label}</button>;
         })}</div>
         <div className="grid gap-4 lg:grid-cols-[0.85fr_1fr_1.2fr]">
           <div className="flex flex-col gap-1.5"><span className="field-label">Paywall screenshot</span>
@@ -121,10 +130,10 @@ export function LiveUpload({ cases }: { cases: AuditCase[] }) {
               onDragOver={event => { event.preventDefault(); if (!busy) setDragging(true); }} onDragLeave={() => setDragging(false)}
               onDrop={event => { event.preventDefault(); setDragging(false); selectFile(event.dataTransfer.files[0]); }}>
               <Icon name={file || preset ? "image" : "upload"} className="size-6 text-accent" />
-              <span className="max-w-full break-all font-semibold">{file?.name ?? (preset ? `${preset.title}.png` : "Drop a screenshot or browse")}</span>
-              <span className="text-xs text-muted">PNG or JPEG · Up to 16 MB</span>
+              <span className="max-w-full break-all font-semibold">{file?.name ?? (preset ? preset.imageSrc.split("/").at(-1) : "Drop a screenshot or browse")}</span>
+              <span className="text-xs text-muted">PNG, JPEG or WebP · Up to 16 MB</span>
             </button>
-            <input ref={inputRef} type="file" aria-label="Paywall screenshot file" accept="image/png,image/jpeg,.png,.jpeg,.jpg" className="sr-only" tabIndex={-1} onChange={event => selectFile(event.target.files?.[0])} />
+            <input ref={inputRef} type="file" aria-label="Paywall screenshot file" accept="image/png,image/jpeg,image/webp" className="sr-only" tabIndex={-1} onChange={event => selectFile(event.target.files?.[0])} />
           </div>
           <label className="flex min-w-0 flex-col gap-1.5"><span className="field-label">Ad copy</span><textarea value={adCopy} onChange={event => setAdCopy(event.target.value)} maxLength={4000} placeholder="Start your 3-day free trial…" className="text-field" disabled={busy} /></label>
           <label className="flex min-w-0 flex-col gap-1.5"><span className="field-label">Billing JSON</span><textarea value={billingText} onChange={event => setBillingText(event.target.value)} aria-label="Billing JSON" className="text-field font-mono text-xs" spellCheck={false} disabled={busy} /></label>

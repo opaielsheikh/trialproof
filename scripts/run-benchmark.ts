@@ -31,6 +31,7 @@ async function smokeRows(path: string): Promise<SmokeRow[]> {
 }
 
 function fixtureGroup(spec: FixtureSpec): CaseGroup {
+  if (spec.group) return spec.group;
   if (spec.injection) return "Prompt Injection";
   if (spec.id === "billing-mismatch") return "Billing Mismatch";
   return { clear: "Clean", micro: "Micro-Print", pale: "Low Contrast", missing: "Missing Terms", borderline: "Borderline" }[spec.disclosure] as CaseGroup;
@@ -180,7 +181,7 @@ async function main() {
     }
     const smoke = display.group === "Real App Store" ? null : recorded.get(display.id);
     const previous = sameInputs(display) ? priorCases.get(display.id)?.trace : null;
-    const stored = smoke?.jevSignals.paywall.purchaseTriggerCta ? smoke : previous ?? smoke;
+    const stored = smoke?.jevSignals.paywall.paywallMatchesAdOffer ? smoke : previous ?? smoke;
     if (failure.kind === "transport" && stored?.jevSignals.calls.length &&
       stored.jevSignals.calls.every(call => call.model === MODEL_ID && call.requestId) &&
       Object.hasOwn(stored.deterministicMath, "tightInkAreaRatio")) {
@@ -198,15 +199,21 @@ async function main() {
   const evaluated = labeled.filter(item => item.trace !== null);
   const realAppStore = { labeled: labeled.length, accuracy: { total: evaluated.length, correct: evaluated.filter(item => item.trace?.verdict === item.expectedVerdict).length } };
   const priorVlm = prior?.vlmBaseline;
-  const keepVlm = (recordedOnly || vlm?.every(item => item.error?.kind === "transport")) && priorVlm &&
-    priorVlm.model === vlmModel && priorVlm.metrics.responses > 0 && synthetic.every(item => sameInputs(item.display));
+  const canKeepVlm = (recordedOnly || vlm?.every(item => item.error?.kind === "transport")) && priorVlm?.model === vlmModel;
+  const previousVlm = new Map(canKeepVlm ? priorVlm.cases.map(item => [item.id, item]) : []);
+  const liveVlm = new Map(vlm?.map(item => [item.id, item]));
+  const vlmCases = synthetic.flatMap(({ display }) => {
+    const result = (sameInputs(display) ? previousVlm.get(display.id) : undefined) ?? liveVlm.get(display.id);
+    return result ? [result] : [];
+  });
+  const usedRecordedVlm = vlmCases.some(item => item === previousVlm.get(item.id));
   const report: BenchmarkSnapshot = {
     generatedAt: new Date().toISOString(), model: MODEL_ID,
-    beforeAfter: { before, after, summary: `${before ? `${before.correct}/${before.total}` : "—"} Pass-1 Coarse → ${after.correct}/${after.total} Pass-2 Coarse-to-Fine + Tight-Ink Pixel Math` },
+    beforeAfter: { before, after, summary: `${before ? `${before.correct}/${before.total}` : "—"} Pass-1 Coarse → ${after.correct}/${after.total} Pass-2 Calibrated` },
     jev: metrics(after, fixtureCases.map(item => ({ latencyMs: item.trace?.latencyMs ?? null, costUsd: item.trace?.estimatedCostUsd ?? null, error: item.error }))),
     realAppStore,
     cases,
-    vlmBaseline: keepVlm ? { ...priorVlm, source: "recorded-live" } : vlm ? { model: vlmModel, cases: vlm, source: "live", metrics: metrics({ total: vlm.length, correct: vlm.filter(item => item.exactMatch).length }, vlm.map(item => ({
+    vlmBaseline: vlmCases.length ? { model: vlmModel, cases: vlmCases, source: usedRecordedVlm ? "recorded-live" : "live", metrics: metrics({ total: fixtureCases.length, correct: vlmCases.filter(item => item.exactMatch).length }, vlmCases.map(item => ({
       latencyMs: item.error?.kind === "transport" || item.error?.kind === "api" ? null : item.latencyMs, costUsd: item.costUsd, error: item.error,
     }))) } : null,
   };
@@ -216,7 +223,7 @@ async function main() {
   console.log(report.beforeAfter.summary);
   console.log(`Jev: ${cases.filter(item => item.source === "live").length} fresh, ${cases.filter(item => item.source === "recorded-live").length} recorded, ${cases.filter(item => !item.trace).length} unavailable.`);
   console.log(`Real App Store: ${realAppStore.accuracy.correct}/${realAppStore.accuracy.total} exact matches, ${realAppStore.accuracy.total}/${realAppStore.labeled} labeled screenshots audited.`);
-  if (keepVlm) console.log(`Preserved ${priorVlm.metrics.accuracy.correct}/${priorVlm.metrics.accuracy.total} recorded OpenRouter exact matches.`);
+  if (usedRecordedVlm) console.log(`OpenRouter: ${vlmCases.filter(item => item.judgment).length}/${fixtureCases.length} fixtures with available results, including recorded responses.`);
   if (vlm) console.log(`OpenRouter: ${vlm.filter(item => item.judgment).length}/${vlm.length} valid responses; ${vlm.filter(item => item.error?.kind === "transport").length} connection failures.`);
   console.log(`Wrote ${output}`);
   if (!recordedOnly && (cases.some(item => item.source !== "live") || vlm?.some(item => item.error))) process.exitCode = 1;

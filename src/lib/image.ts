@@ -24,9 +24,9 @@ export async function normalizeImage(input: Buffer, magnify = false): Promise<No
   if (!input.length || input.length > IMAGE_LIMITS.uploadBytes) {
     throw new RangeError("Expected an image between 1 byte and 16 MiB");
   }
-  const source = sharp(input, { limitInputPixels: IMAGE_LIMITS.decodePixels });
+  const source = sharp(input, { pages: 1, limitInputPixels: IMAGE_LIMITS.decodePixels });
   const metadata = await source.metadata();
-  if ((metadata.pages ?? 1) > 1 || metadata.format === "svg") {
+  if (((metadata.pages ?? 1) > 1 && metadata.format !== "webp") || metadata.format === "svg") {
     throw new TypeError("Expected a still raster image");
   }
   const maxSide = magnify ? Math.min(IMAGE_LIMITS.maxSide, 2 * Math.max(metadata.width, metadata.height)) : IMAGE_LIMITS.maxSide;
@@ -123,13 +123,18 @@ const luminance = (red: number, green: number, blue: number) =>
 
 const colorBin = (r: number, g: number, b: number) => ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
 
-function dominantBackground(data: Buffer, channels: number): Rgb | null {
+function dominantBackground(data: Buffer, channels: number, excluded: Uint8Array): { rgb: Rgb; sampledPixels: number } | null {
   const counts = new Uint32Array(1 << 15);
   let mode = 0;
-  for (let offset = 0; offset < data.length; offset += channels) {
+  let sampledPixels = 0;
+  for (let pixel = 0; pixel < excluded.length; pixel++) {
+    if (excluded[pixel]) continue;
+    sampledPixels++;
+    const offset = pixel * channels;
     const bin = colorBin(data[offset], data[offset + 1], data[offset + 2]);
     if (++counts[bin] > counts[mode]) mode = bin;
   }
+  if (!sampledPixels) return null;
   const samples = counts[mode];
   let backgroundSupport = 0;
   const [modeR, modeG, modeB] = [mode >> 10, (mode >> 5) & 31, mode & 31];
@@ -138,11 +143,13 @@ function dominantBackground(data: Buffer, channels: number): Rgb | null {
       for (let b = Math.max(0, modeB - 1); b <= Math.min(31, modeB + 1); b++) backgroundSupport += counts[(r << 10) | (g << 5) | b];
     }
   }
-  if (backgroundSupport < data.length / channels / 3) return null;
+  if (backgroundSupport < sampledPixels / 3) return null;
   let red = 0;
   let green = 0;
   let blue = 0;
-  for (let offset = 0; offset < data.length; offset += channels) {
+  for (let pixel = 0; pixel < excluded.length; pixel++) {
+    if (excluded[pixel]) continue;
+    const offset = pixel * channels;
     const r = data[offset];
     const g = data[offset + 1];
     const b = data[offset + 2];
@@ -151,22 +158,39 @@ function dominantBackground(data: Buffer, channels: number): Rgb | null {
     green += g;
     blue += b;
   }
-  return [Math.round(red / samples), Math.round(green / samples), Math.round(blue / samples)];
+  return { rgb: [Math.round(red / samples), Math.round(green / samples), Math.round(blue / samples)], sampledPixels };
 }
 
-export async function measureInkMetrics(buffer: Buffer, box: Box) {
+const CTA_EXCLUSION_PAD_PX = 2;
+
+export async function measureInkMetrics(buffer: Buffer, box: Box, ctaPixels?: Region | null) {
   const source = sharp(buffer);
   const { width, height } = await source.metadata();
   const region = boxToPixels(box, width, height);
   const { data, info } = await source.extract(region).toColourspace("srgb").flatten({ background: "#ffffff" })
     .raw().toBuffer({ resolveWithObject: true });
-  const background = dominantBackground(data, info.channels);
-  if (background === null) return null;
-  const backgroundLight = luminance(...background);
   const mask = new Uint8Array(info.width * info.height);
+  if (ctaPixels) {
+    const left = Math.max(0, ctaPixels.left - region.left - CTA_EXCLUSION_PAD_PX);
+    const top = Math.max(0, ctaPixels.top - region.top - CTA_EXCLUSION_PAD_PX);
+    const right = Math.min(info.width, ctaPixels.left + ctaPixels.width - region.left + CTA_EXCLUSION_PAD_PX);
+    const bottom = Math.min(info.height, ctaPixels.top + ctaPixels.height - region.top + CTA_EXCLUSION_PAD_PX);
+    if (left < right) {
+      for (let y = top; y < bottom; y++) mask.fill(1, y * info.width + left, y * info.width + right);
+    }
+  }
+  const backgroundSample = dominantBackground(data, info.channels, mask);
+  if (backgroundSample === null) return null;
+  const { rgb: background, sampledPixels } = backgroundSample;
+  const backgroundLight = luminance(...background);
   let inkPixels = 0;
   let neutralStrokes = 0;
   for (let pixel = 0; pixel < mask.length; pixel++) {
+    // Reuse the exclusion mask for ink. Excluded button pixels are always left as non-ink.
+    if (mask[pixel]) {
+      mask[pixel] = 0;
+      continue;
+    }
     const offset = pixel * info.channels;
     const r = data[offset];
     const g = data[offset + 1];
@@ -182,7 +206,7 @@ export async function measureInkMetrics(buffer: Buffer, box: Box) {
     inkPixels++;
     if (!saturated && difference >= 20) neutralStrokes++;
   }
-  const preferNeutral = neutralStrokes >= Math.max(12, mask.length * 0.01, inkPixels * 0.12);
+  const preferNeutral = neutralStrokes >= Math.max(12, sampledPixels * 0.01, inkPixels * 0.12);
   // Keep the entire CTA geometry here; the neutral-text preference applies to contrast sampling.
 
   let left = info.width;
@@ -234,7 +258,7 @@ export async function measureDisclosure(image: NormalizedImage, cta: Box | null,
   const disclosurePixels = disclosure && boxToPixels(disclosure, image.width, image.height);
   const [ctaInk, disclosureInk] = await Promise.all([
     cta && measureInkMetrics(image.buffer, cta),
-    disclosure && measureInkMetrics(image.buffer, disclosure),
+    disclosure && measureInkMetrics(image.buffer, disclosure, ctaPixels),
   ]);
   const rawBoxAreaFraction = disclosurePixels ? area(disclosurePixels) / (image.width * image.height) : null;
   const rawBoxAreaRatio = ctaPixels && disclosurePixels ? area(disclosurePixels) / area(ctaPixels) : null;

@@ -62,12 +62,12 @@ export class Jev {
     return this.send(stage, questions, state, signal);
   }
 
-  async askImage<const Q extends Batch>(stage: Stage, questions: Q, screenshot: Buffer, signal?: AbortSignal) {
+  async askImage<const Q extends Batch>(stage: Stage, questions: Q, screenshot: Buffer, signal?: AbortSignal, context?: { adCopy: string }) {
     const reference = randomUUID();
     const assets = {
       [reference]: { type: "image", format: "png", data_base64: screenshot.toString("base64") },
     } as const;
-    return this.send(stage, questions, { paywall: reference }, signal, assets);
+    return this.send(stage, questions, { ...context, paywall: reference }, signal, assets);
   }
 
   private async send<const Q extends Batch>(

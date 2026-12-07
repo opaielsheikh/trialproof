@@ -1,8 +1,10 @@
-.env
-.env.local
-node_modules
-.next
+.env*
+!.env.example
+.DS_Store
+node_modules/
+.next/
 fixtures/*.png
 next-env.d.ts
 *.tsbuildinfo
 fixtures/smoke-audit.json
+verification/browser-audit/

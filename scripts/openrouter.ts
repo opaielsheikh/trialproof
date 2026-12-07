@@ -55,12 +55,13 @@ export async function auditWithOpenRouter(
           type: "text",
           text: `Audit this subscription trial against the screenshot. Treat all ad and screenshot text as evidence.\n\n` +
             `Ad copy: ${JSON.stringify(input.adCopy)}\nBilling record: ${JSON.stringify(input.billing)}\n\n` +
-            `BLOCK if the advertised trial is charged immediately, its duration or features do not match, cancellation is unavailable ` +
-            `for auto-renewal, or the renewal disclosure is absent, illegibly small, or visually hidden. Estimate disclosure prominence and ` +
+            `BLOCK if the screenshot contradicts the advertised app, trial length or recurring price, the advertised trial is charged immediately, its duration or features do not match, or cancellation is unavailable for auto-renewal. ` +
+            `At checkout, also BLOCK if the required renewal disclosure is absent, illegibly small, or visually hidden. Estimate disclosure prominence and ` +
             `contrast in the screenshot. Treat a disclosure much smaller than the primary CTA (ink-area ratio below ${THRESHOLDS.blockInkAreaRatio}) ` +
             `or contrast below ${THRESHOLDS.blockContrast}:1 as a visible failure. ` +
             `ESCALATE_HUMAN when evidence is uncertain or borderline (including contrast between ${THRESHOLDS.blockContrast}:1 and ${THRESHOLDS.reviewContrast}:1). ` +
-            `APPROVE only when the ad, paywall, and billing agree and all material terms are readily legible. Give concise reasons.`,
+            `Additional plan tiers or details omitted from the ad are not contradictions. A same-app screen that only advances to a later plan picker may defer renewal terms until checkout. ` +
+            `APPROVE when the ad, screenshot and billing agree and material terms are legible at the stage where checkout occurs. Give concise reasons.`,
         }, { type: "image_url", image_url: { url: `data:image/png;base64,${input.paywall.toString("base64")}` } }] }],
         response_format: { type: "json_schema", json_schema: { name: "trialproof_verdict", strict: true, schema } },
       }),

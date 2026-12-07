@@ -14,7 +14,7 @@ export function Scoreboard({ snapshot }: { snapshot: BenchmarkSnapshot }) {
   const latencyDelta = faster(jev.medianLatencyMs, vlmBaseline?.metrics.medianLatencyMs ?? null, "faster");
   const costDelta = faster(jev.costPer100kUsd, vlmBaseline?.metrics.costPer100kUsd ?? null, "cheaper");
   const cards = [
-    { icon: "target", label: "Accuracy progression", value: <>{before ? `${before.correct}/${before.total}` : "—"}<Icon name="arrow" className="mx-1.5 inline size-5 text-accent" />{after.correct}/{after.total}</>, note: "Pass 1 → Zoom + pixel math" },
+    { icon: "target", label: "Accuracy progression", value: <>{before ? `${before.correct}/${before.total}` : "—"}<Icon name="arrow" className="mx-1.5 inline size-5 text-accent" />{after.correct}/{after.total}</>, note: jev.responses < after.total ? `Pass-1 coarse → Pass-2 calibrated · ${jev.responses}/${after.total} measured` : "Pass-1 coarse → Pass-2 calibrated" },
     { icon: "clock", label: "Median latency", value: ms(jev.medianLatencyMs), note: "End-to-end Jev audit" },
     { icon: "coins", label: "Cost per 100k audits", value: dollars(jev.costPer100kUsd), note: "Calculated from metered input tokens" },
     { icon: "scan", label: "Schema failure rate", value: percent(jev.schemaErrorRate, 2), note: "Native Noul, Choice, Score and Box" },
@@ -30,7 +30,7 @@ export function Scoreboard({ snapshot }: { snapshot: BenchmarkSnapshot }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-5 py-3.5">
         <h2 className="font-semibold">Jev vs. Frontier VLM <span className="ml-1 font-mono text-xs font-normal text-muted">{vlmBaseline.model}</span></h2>
         {vlmBaseline.metrics.responses === 0 ? <span className="pill neutral">OpenRouter unavailable</span> :
-          vlmBaseline.source === "recorded-live" && <span className="pill neutral">Recorded VLM results</span>}
+          vlmBaseline.source === "recorded-live" && <span className="pill neutral">Recorded VLM results{vlmBaseline.metrics.responses < vlmBaseline.metrics.accuracy.total ? ` · ${vlmBaseline.metrics.responses}/${vlmBaseline.metrics.accuracy.total} measured` : ""}</span>}
       </div>
       <div className="overflow-x-auto"><table className="comparison-table w-full min-w-[620px] text-left text-sm">
         <thead><tr><th>Engine</th><th>Accuracy</th><th>Median latency</th><th>Cost per 100k</th><th>Schema errors</th></tr></thead>

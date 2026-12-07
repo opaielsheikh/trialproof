@@ -101,6 +101,7 @@ function PaywallPanel({ trace, imageSrc }: { trace: AuditTrace; imageSrc: string
       <Probability label="Button starts checkout" probability={paywall.purchaseTriggerCta.noul} />
       <Probability label="Full billed price is prominent" probability={paywall.fullBilledPriceProminent.noul} />
       <Probability label="Disclosure is clipped" probability={paywall.disclosureClipped.noul} />
+      {paywall.paywallMatchesAdOffer && <Probability label="Paywall matches ad offer" probability={paywall.paywallMatchesAdOffer.noul} />}
     </div>}
   </StagePanel>;
 }
@@ -117,7 +118,7 @@ function EntitlementPanel({ entry, trace, routing }: { entry: AuditCase; trace: 
     { label: "Trial length", promised: paidIntroCents !== null ? "Paid introductory period" : checks.advertisedTrialDays === null ? "Unspecified" : `${checks.advertisedTrialDays} days`, actual: `${billing.trialDays} days`, pass: paidIntroCents !== null ? billing.trialDays === 0 : checks.advertisedTrialDays === null ? null : !checks.durationMismatch },
     { label: "Upfront charge", promised: paidIntroCents !== null ? dollars(paidIntroCents / 100) : freeTrial ? "$0.00" : "Unverified", actual: dollars(billing.upfrontChargeCents / 100), pass: paidIntroCents !== null ? billing.upfrontChargeCents === paidIntroCents : freeTrial ? !checks.chargedForFreeTrial : null },
     { label: "Auto-renews", promised: "Disclosed terms", actual: billing.autoRenews ? "Yes" : "No", pass: renewalFailed ? false : billing.autoRenews && !mathHasRenewalEvidence(trace) ? null : true },
-    { label: "Unlocked features", promised: "Features named in the ad", actual: billing.unlockedFeatures.join(", ") || "None", pass: match >= T.noulYes ? true : match <= T.noulNo ? false : null },
+    { label: "Unlocked features", promised: "Features named in the ad", actual: billing.unlockedFeatures.join(", ") || "None", pass: match >= T.featuresMatchReviewBelow ? true : match < T.featuresMatchBlockBelow ? false : null },
   ];
   return <StagePanel step="03" title="Customer Entitlement" detail="Billing assertions · Jev semantic gate">
     <div className="overflow-hidden rounded-lg border border-line"><table className="billing-table w-full table-fixed text-left">

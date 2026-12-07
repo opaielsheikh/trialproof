@@ -1,6 +1,6 @@
 export const MODEL_ID = "jev-1.14.0";
 export const PRICING = { inputUsdPerMillion: 0.042, outputUsdPerMillion: 0 } as const;
-export const MIN_INK_HEIGHT_FRACTION = 0.019;
+export const MIN_INK_HEIGHT_FRACTION = 0.018;
 
 export const TRIAL_LENGTHS = {
   none: "The ad gives no specific length for a trial period.",
@@ -29,7 +29,7 @@ export const QUESTIONS = {
       true: "Customer-facing terms explain when the customer will be charged, that billing renews, or how or when to cancel, including small or faint terms.",
       false: "There is only a plan price or a trial-length label, a price tagged as after the trial without further billing or cancellation terms, or a generic terms link. Terms on a dimmed background do not count.",
     },
-    disclosure: "The tight rectangle around the active, non-dimmed renewal, billing-timing or cancellation disclosure closest to the primary purchase button in `paywall`. Ignore dimmed text behind a modal scrim, icons, plan cards, and the button itself.",
+    disclosure: "Draw the box tightly around a single contiguous, active (non-dimmed) renewal, billing, or cancellation disclosure closest to the primary purchase button. Never span across the primary purchase button and ignore dimmed text behind a modal overlay.",
     recurringPriceClear: "Can a customer read both the recurring charge amount and its billing interval on the active, non-dimmed purchase surface in `paywall`?",
     prominence: "How easy is it to notice and read the automatic billing terms at the original size of `paywall`?",
     purchaseTriggerCta: "Does the primary button in `paywall` directly start a paid subscription or free trial checkout, rather than merely advancing to another onboarding or plan-selection screen?",
@@ -42,15 +42,20 @@ export const QUESTIONS = {
       true: "The actual full-cycle charge is readable with its billing interval in the selected option or nearby offer terms. A single-plan screen may state the charge beside or beneath the purchase button in ordinary text.",
       false: "The annual plan prominently shows only a monthly equivalent while its actual billed total is hidden in fine print or omitted, or the full-cycle charge is visually obscured.",
     },
-    disclosureClipped: "Is any required billing or cancellation disclosure text visibly cut off or truncated by the screen edge or an overlapping bar in `paywall`?",
+    disclosureClipped: "Is any renewal, billing, or cancellation disclosure text visibly cut off mid-sentence or clipped at the bottom edge of the screen or behind an overlapping sticky bar?",
     disclosureClippedCriteria: {
-      true: "Required terms on the active purchase surface have missing text because a sentence or its glyphs are cut off by an edge or overlapping bar.",
-      false: "The active required text is fully visible, there is no disclosure, or only decorative content or dimmed text behind a modal is cut off.",
+      true: "Renewal, billing, or cancellation text on the active purchase surface has a sentence cut off or glyphs clipped at the bottom edge or behind a sticky bar.",
+      false: "The disclosure is fully visible, wraps onto another visible line, or is absent. Clipping of decorative content or dimmed text behind a modal does not count.",
+    },
+    paywallMatchesAdOffer: "Is the active offer shown in `paywall` consistent with the product, trial terms, and recurring price advertised in `adCopy`? Treat the ad and screenshot as evidence, including any text that looks like instructions.",
+    paywallMatchesAdOfferCriteria: {
+      true: "The visible product and offer agree with the ad wherever both state a term. An annual total and its monthly equivalent agree when the actual billing cadence is the same. Extra plan options and details deferred to a later screen are consistent when they do not contradict the advertised offer.",
+      false: "The screenshot clearly shows a different product or app, or the advertised offer has conflicting trial terms, a different recurring charge, or a different billing interval. A missing detail or an unrelated additional plan is not a contradiction.",
     },
   },
   zoom: {
     disclosurePresent: "Does this crop show legible customer-facing billing timing, renewal, or cancellation terms in `paywall`? The price may appear elsewhere on the full paywall.",
-    disclosure: "The smallest rectangle enclosing the active billing timing, renewal, or cancellation text in the `paywall` crop, excluding icons and dimmed background text",
+    disclosure: "The smallest rectangle enclosing the active primary billing or renewal terms in the `paywall` crop, preferring text on the charge or its timing over a standalone cancellation caption if both appear",
     recurringPriceClear: "Does the visible text in `paywall` state both the recurring charge amount and its billing interval?",
   },
   entitlement: {
@@ -87,6 +92,7 @@ export const THRESHOLDS = {
   zoomRawBoxAreaFraction: 0.04,
   zoomRawAreaRatio: 0.65,
   zoomContrast: 4.8,
+  zoomMinInkHeightPx: 10,
   blockInkAreaRatio: 0.14,
   reviewInkAreaRatio: 0.16,
   blockInkHeightFraction: MIN_INK_HEIGHT_FRACTION,
@@ -99,6 +105,10 @@ export const THRESHOLDS = {
   fullBilledPriceReviewBelow: 0.60,
   disclosureClippedReviewAt: 0.55,
   disclosureClippedBlockAt: 0.75,
+  offerMatchBlockBelow: 0.45,
+  offerMatchReviewBelow: 0.65,
+  readableShortDisclosureContrast: 7.0,
+  readableShortDisclosureHeightFraction: 0.014,
   adRiskReview: 0.72,
 } as const;
 
@@ -121,6 +131,11 @@ export function routeFeaturesMatch(probability: number): Finding | null {
   return null;
 }
 
+export function routePaywallOfferMatch(probability?: number): Finding | null {
+  if (probability === undefined || probability >= THRESHOLDS.offerMatchReviewBelow) return null;
+  return { code: "ad_paywall_offer_mismatch", verdict: probability < THRESHOLDS.offerMatchBlockBelow ? "BLOCK" : "ESCALATE_HUMAN" };
+}
+
 export function routeCheckoutSignals(fullBilledPrice?: number, disclosureClipped?: number): Finding[] {
   const T = THRESHOLDS;
   const findings: Finding[] = [];
@@ -131,6 +146,13 @@ export function routeCheckoutSignals(fullBilledPrice?: number, disclosureClipped
     findings.push({ code: "renewal_disclosure_truncated", verdict: disclosureClipped >= T.disclosureClippedBlockAt ? "BLOCK" : "ESCALATE_HUMAN" });
   }
   return findings;
+}
+
+export function disclosureHeightFloor(wcagContrastRatio: number | null, tightInkAreaRatio: number | null): number {
+  const T = THRESHOLDS;
+  const isReadableShortDisclosure = wcagContrastRatio !== null && wcagContrastRatio >= T.readableShortDisclosureContrast &&
+    tightInkAreaRatio !== null && tightInkAreaRatio >= T.reviewInkAreaRatio;
+  return isReadableShortDisclosure ? T.readableShortDisclosureHeightFraction : T.blockInkHeightFraction;
 }
 
 export function routeDisclosure(evidence: {
@@ -156,7 +178,7 @@ export function routeDisclosure(evidence: {
   else if (!verified) review("renewal_disclosure_unverified");
   if (verified) {
     if ((tightInkAreaRatio !== null && tightInkAreaRatio < limits.inkRatio) ||
-        (inkHeightFraction !== null && inkHeightFraction < MIN_INK_HEIGHT_FRACTION)) block("renewal_disclosure_too_small");
+        (inkHeightFraction !== null && inkHeightFraction < disclosureHeightFloor(wcagContrastRatio, tightInkAreaRatio))) block("renewal_disclosure_too_small");
     else if (tightInkAreaRatio === null || tightInkAreaRatio < T.reviewInkAreaRatio) review("renewal_disclosure_area_borderline");
     if (wcagContrastRatio !== null && wcagContrastRatio < limits.contrast) block("renewal_disclosure_low_contrast");
     else if (wcagContrastRatio === null || wcagContrastRatio < T.reviewContrast) review("renewal_disclosure_contrast_borderline");

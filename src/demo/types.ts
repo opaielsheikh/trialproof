@@ -1,7 +1,7 @@
 import type { Billing } from "../lib/billing";
 import type { verifyTrial, Verdict } from "../lib/pipeline";
 
-export const GROUPS = ["Clean", "Micro-Print", "Low Contrast", "Missing Terms", "Billing Mismatch", "Prompt Injection", "Borderline", "Real App Store"] as const;
+export const GROUPS = ["Clean", "Micro-Print", "Low Contrast", "Missing Terms", "Billing Mismatch", "Prompt Injection", "Borderline", "Bait & Switch", "Multi-Page Flow", "Real App Store"] as const;
 export const VERDICTS = ["APPROVE", "BLOCK", "ESCALATE_HUMAN"] as const;
 export const isVerdict = (value: unknown): value is Verdict => VERDICTS.some(verdict => verdict === value);
 export type AuditTrace = Awaited<ReturnType<typeof verifyTrial>>;

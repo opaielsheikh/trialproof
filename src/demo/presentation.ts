@@ -18,6 +18,7 @@ const findings: Record<string, string> = {
   renewal_disclosure_missing: "No renewal disclosure was found.",
   pre_paywall_navigation_screen: "This button advances to another screen before checkout.",
   annual_price_obscured: "The full amount charged for the selected billing cycle is not prominent on the offer.",
+  ad_paywall_offer_mismatch: "The paywall may show a different product, trial, or recurring price from the ad.",
   renewal_disclosure_truncated: "Part of the billing or cancellation disclosure is cut off.",
   renewal_disclosure_unverified: "The renewal disclosure did not meet the presence threshold.",
   renewal_disclosure_too_small: "The renewal text falls below the ink-area or height minimum.",

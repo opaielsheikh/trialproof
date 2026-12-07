@@ -2,7 +2,7 @@ import { choice, noul, score } from "@typesafe-ai/sdk";
 import { checkBilling, parseBilling, type Billing } from "./billing";
 import { boxToPixels, measureDisclosure, measureInkMetrics, normalizeImage, prepareZoomCrop, type Box } from "./image";
 import { box, Jev } from "./jev";
-import { AD_RISK_WEIGHTS, isPrePaywall, MIN_INK_HEIGHT_FRACTION, PRICING, QUESTIONS, routeCheckoutSignals, routeDisclosure, routeFeaturesMatch, RUBRICS, THRESHOLDS as T, TRIAL_LENGTHS, verdictFromFindings, type Finding } from "./policy";
+import { AD_RISK_WEIGHTS, disclosureHeightFloor, isPrePaywall, PRICING, QUESTIONS, routeCheckoutSignals, routeDisclosure, routeFeaturesMatch, routePaywallOfferMatch, RUBRICS, THRESHOLDS as T, TRIAL_LENGTHS, verdictFromFindings, type Finding } from "./policy";
 
 export type Verdict = "APPROVE" | "BLOCK" | "ESCALATE_HUMAN";
 export const MAX_AD_LENGTH = 4_000;
@@ -32,6 +32,7 @@ const paywallQuestions = {
   purchaseTriggerCta: noul(QUESTIONS.paywall.purchaseTriggerCta, QUESTIONS.paywall.purchaseTriggerCtaCriteria),
   fullBilledPriceProminent: noul(QUESTIONS.paywall.fullBilledPriceProminent, QUESTIONS.paywall.fullBilledPriceProminentCriteria),
   disclosureClipped: noul(QUESTIONS.paywall.disclosureClipped, QUESTIONS.paywall.disclosureClippedCriteria),
+  paywallMatchesAdOffer: noul(QUESTIONS.paywall.paywallMatchesAdOffer, QUESTIONS.paywall.paywallMatchesAdOfferCriteria),
 };
 const zoomQuestions = {
   disclosurePresent: noul(QUESTIONS.zoom.disclosurePresent),
@@ -59,25 +60,31 @@ function tightensBox(candidate: Box, coarse: Box) {
     boxArea(candidate) < boxArea(coarse);
 }
 
-export async function verifyTrial(input: VerificationInput, jev?: Jev, signal?: AbortSignal) {
+export async function verifyTrial(input: VerificationInput, jev?: Jev, signal?: AbortSignal, onNormalizedImage?: (png: Buffer) => void) {
   const start = performance.now();
+  let adCopy: string;
   let billing: Billing;
   let image: Awaited<ReturnType<typeof normalizeImage>>;
   try {
-    if (!input.adCopy.trim() || input.adCopy.length > MAX_AD_LENGTH) throw new Error("Invalid ad copy length");
+    if (input.adCopy.length > MAX_AD_LENGTH) throw new Error("Invalid ad copy length");
+    // Keep the advertised text as data while removing controls that obscure its visible contents.
+    adCopy = input.adCopy.normalize("NFC").replace(/\r\n?/g, "\n")
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F\u202A-\u202E\u2066-\u2069]/g, "").trim();
+    if (!adCopy || adCopy.length > MAX_AD_LENGTH) throw new Error("Invalid ad copy length");
     billing = parseBilling(input.billing);
     image = await normalizeImage(input.paywall);
   } catch (error) {
     throw new VerificationInputError("Expected valid ad copy, billing fields, and a still paywall screenshot", { cause: error });
   }
+  onNormalizedImage?.(image.buffer);
   jev ??= new Jev(process.env.TYPESAFE_API_KEY);
 
-  const ad = await jev.ask("ad", adQuestions, { adCopy: input.adCopy }, signal);
+  const ad = await jev.ask("ad", adQuestions, { adCopy }, signal);
   const adAnswers = ad.answers;
   const duration = adAnswers.duration.choice;
-  const advertisedIntroChargeCents = paidIntroChargeCents(input.adCopy, adAnswers.freeTrial.noul);
+  const advertisedIntroChargeCents = paidIntroChargeCents(adCopy, adAnswers.freeTrial.noul);
   const paidIntro = advertisedIntroChargeCents !== null;
-  const billingChecks = { ...checkBilling(billing, input.adCopy, {
+  const billingChecks = { ...checkBilling(billing, adCopy, {
     freeTrial: adAnswers.freeTrial.noul,
     durationMentioned: paidIntro ? 0 : adAnswers.durationMentioned.noul,
     duration: paidIntro ? "none" : duration,
@@ -87,7 +94,7 @@ export async function verifyTrial(input: VerificationInput, jev?: Jev, signal?: 
   const adRisk = AD_RISK_WEIGHTS.unqualifiedFree * adAnswers.unqualifiedFree.noul +
     AD_RISK_WEIGHTS.aggressiveness * adAnswers.aggressiveness.score / (RUBRICS.aggressiveness.length - 1);
 
-  const paywall = await jev.askImage("paywall", paywallQuestions, image.buffer, signal);
+  const paywall = await jev.askImage("paywall", paywallQuestions, image.buffer, signal, { adCopy });
   const screen = paywall.answers;
   const prePaywall = isPrePaywall(screen.purchaseTriggerCta.noul);
   const cta = screen.ctaPresent.noul >= T.noulYes ? screen.cta.box : null;
@@ -114,8 +121,8 @@ export async function verifyTrial(input: VerificationInput, jev?: Jev, signal?: 
     if (zoom.answers.disclosurePresent.noul >= T.noulYes) {
       const refinedBox = crop.toFullImage(zoom.answers.disclosure.box);
       if (refinedBox && tightensBox(refinedBox, disclosure)) {
-        const refinedInk = await measureInkMetrics(image.buffer, refinedBox);
-        if (refinedInk) {
+        const refinedInk = await measureInkMetrics(image.buffer, refinedBox, pixels.ctaPixels);
+        if (refinedInk && refinedInk.inkHeightPx >= T.zoomMinInkHeightPx) {
           finalDisclosureBox = refinedBox;
           finalDisclosureInk = refinedInk;
         }
@@ -127,14 +134,15 @@ export async function verifyTrial(input: VerificationInput, jev?: Jev, signal?: 
   const inkHeightPx = finalDisclosureInk?.inkHeightPx ?? null;
   const inkHeightFraction = inkHeightPx === null ? null : inkHeightPx / image.height;
   const wcagContrastRatio = finalDisclosureInk?.wcagContrastRatio ?? null;
-  const minimumInkHeightPx = Math.round(image.height * MIN_INK_HEIGHT_FRACTION);
+  const minimumInkHeightPx = Math.round(image.height * disclosureHeightFloor(wcagContrastRatio, tightInkAreaRatio));
 
   const entitlement = await jev.ask("entitlement", entitlementQuestions, {
-    adCopy: input.adCopy,
+    adCopy,
     unlockedFeatures: billing.unlockedFeatures,
   }, signal);
 
   const featureFinding = routeFeaturesMatch(entitlement.answers.featuresMatch.noul);
+  const offerFinding = routePaywallOfferMatch(screen.paywallMatchesAdOffer.noul);
   const findings: Finding[] = [];
   const block = (code: string) => findings.push({ code, verdict: "BLOCK" });
   const review = (code: string) => findings.push({ code, verdict: "ESCALATE_HUMAN" });
@@ -148,6 +156,7 @@ export async function verifyTrial(input: VerificationInput, jev?: Jev, signal?: 
   if (adRisk >= T.adRiskReview) review("unqualified_free_claim");
   if (cta === null && !prePaywall) review("primary_cta_unverified");
   if (featureFinding) findings.push(featureFinding);
+  if (offerFinding) findings.push(offerFinding);
 
   if (billing.autoRenews && !billingChecks.cancelMethodAvailable) block("renewal_has_no_cancellation_method");
   if (prePaywall) {

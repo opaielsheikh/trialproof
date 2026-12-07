@@ -16,9 +16,11 @@ function describeError(error: unknown): string {
 
 async function main() {
   await mkdir(directory, { recursive: true });
+  await mkdir("public/fixtures", { recursive: true });
   const fixtures = await Promise.all(FIXTURES.map(async spec => {
     const input = await makeFixture(spec);
     await writeFile(`${directory}/${spec.id}.png`, input.paywall);
+    await writeFile(`public/fixtures/${spec.id}.png`, input.paywall);
     return { spec, input };
   }));
   if (process.argv.includes("--fixtures-only")) {
@@ -31,7 +33,7 @@ async function main() {
     try {
       const result = await verifyTrial(input, jev);
       const matched = result.verdict === spec.expected &&
-        (!spec.expectedFinding || result.findings.some(({ code }) => code === spec.expectedFinding)) &&
+        (!spec.expectedFinding || result.findings.some(({ code, verdict }) => code === spec.expectedFinding && verdict === spec.expected)) &&
         (spec.expectZoom === undefined || result.zoomPassTriggered === spec.expectZoom) &&
         (spec.disclosure !== "missing" || result.deterministicMath.disclosurePixels === null);
       return { id: spec.id, expected: spec.expected, matched, result, error: null, elapsed: result.latencyMs };
@@ -53,6 +55,7 @@ async function main() {
     "Pass-2 zoom": result ? (result.zoomPassTriggered ? "Yes" : "No") : "—",
     "Area ratio": metric(result?.deterministicMath.areaRatio, 4),
     "WCAG contrast": metric(result?.deterministicMath.wcagContrastRatio, 2),
+    "Offer match": metric(result?.jevSignals.paywall.paywallMatchesAdOffer.noul, 2),
     "Latency (ms)": elapsed,
     "Cost ($)": metric(result?.estimatedCostUsd, 7),
     Assertion: matched ? "PASS" : "FAIL",
